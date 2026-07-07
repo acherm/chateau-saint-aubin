@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saint-Aubin-du-Cormier — Le Château à travers les âges</title>
+<style>
+/* ==========================================================================
+   Le Château à travers les âges — Saint-Aubin-du-Cormier
+   ========================================================================== */
+
+:root {
+  --encre: #2b2118;
+  --encre-douce: #5a4a38;
+  --parchemin: #f3e9d2;
+  --parchemin-fonce: #e6d7b8;
+  --or: #b8860b;
+  --or-clair: #d4a938;
+  --rouge-sceau: #8c2f22;
+  --vert-bretagne: #2f5d46;
+  --ombre: rgba(43, 33, 24, 0.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  background: radial-gradient(ellipse at 50% 30%, #3a3028 0%, #1e1813 70%);
+  color: var(--encre);
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Overlays génériques
+   -------------------------------------------------------------------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  background: rgba(20, 15, 10, 0.72);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 50;
+}
+.overlay.visible { opacity: 1; pointer-events: auto; }
+
+/* --------------------------------------------------------------------------
+   Écran d'introduction & fin
+   -------------------------------------------------------------------------- */
+.intro-card {
+  max-width: 620px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 40%),
+    var(--parchemin);
+  border: 1px solid #c9b689;
+  border-radius: 10px;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.6), inset 0 0 60px rgba(180, 150, 90, 0.25);
+  padding: 2.4rem 2.6rem 2.2rem;
+  text-align: center;
+}
+
+.hermines {
+  color: var(--or);
+  letter-spacing: 1.4em;
+  padding-left: 1.4em;
+  font-size: 0.85rem;
+  margin-bottom: 0.9rem;
+  opacity: 0.85;
+}
+
+.intro-card h1 {
+  font-size: 2.5rem;
+  line-height: 1.05;
+  font-weight: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+.intro-card h1 span { font-size: 1.6rem; color: var(--rouge-sceau); }
+.fin-titre { font-size: 4rem !important; color: var(--rouge-sceau); }
+
+.intro-sub {
+  margin-top: 0.5rem;
+  font-style: italic;
+  color: var(--encre-douce);
+  letter-spacing: 0.12em;
+}
+
+.intro-texte {
+  margin: 1.3rem 0 1rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.intro-source {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--encre-douce);
+  text-align: left;
+  border-top: 1px solid #d8c9a4;
+  padding-top: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   Boutons
+   -------------------------------------------------------------------------- */
+.btn-principal {
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--parchemin);
+  background: linear-gradient(170deg, #a03a2a, var(--rouge-sceau) 60%, #6e2419);
+  border: 1px solid #5d1f15;
+  border-radius: 6px;
+  padding: 0.75rem 1.8rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px var(--ombre), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
+}
+.btn-principal:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px var(--ombre); }
+.btn-principal:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-principal.pret { animation: pulse-bouton 1.6s ease-in-out infinite; }
+
+@keyframes pulse-bouton {
+  0%, 100% { box-shadow: 0 3px 10px var(--ombre), 0 0 0 0 rgba(212, 169, 56, 0.7); }
+  50%      { box-shadow: 0 3px 10px var(--ombre), 0 0 0 12px rgba(212, 169, 56, 0); }
+}
+
+.btn-secondaire {
+  display: block;
+  margin: 0.7rem auto 0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--encre-douce);
+  background: none;
+  border: 1px solid #c2ae82;
+  border-radius: 6px;
+  padding: 0.5rem 1.2rem;
+  cursor: pointer;
+}
+.btn-secondaire:hover { background: rgba(184, 134, 11, 0.12); }
+
+.btn-fermer {
+  font-size: 1rem;
+  background: none;
+  border: none;
+  color: var(--encre-douce);
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+}
+.btn-fermer:hover { color: var(--rouge-sceau); }
+
+/* --------------------------------------------------------------------------
+   Structure du jeu
+   -------------------------------------------------------------------------- */
+#jeu {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.8rem 1rem 1rem;
+}
+
+#entete {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.2rem 0.7rem;
+}
+
+.entete-titre h2 {
+  color: var(--parchemin);
+  font-variant: small-caps;
+  font-weight: normal;
+  font-size: 1.55rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+#epoque-dates {
+  color: var(--or-clair);
+  font-style: italic;
+  font-size: 0.95rem;
+  margin-top: 0.1rem;
+}
+
+/* Frise chronologique */
+#frise { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+
+.frise-chip {
+  font-family: inherit;
+  font-size: 0.78rem;
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 169, 56, 0.4);
+  background: rgba(43, 33, 24, 0.6);
+  color: #cbb98f;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.frise-chip.verrouille { opacity: 0.35; cursor: default; }
+.frise-chip.active {
+  background: var(--or);
+  color: #221a10;
+  border-color: var(--or-clair);
+  font-weight: bold;
+}
+.frise-chip.complete:not(.active)::after { content: " ✓"; color: #8fbf9a; }
+.frise-chip:not(.verrouille):not(.active):hover { background: rgba(184, 134, 11, 0.3); color: var(--parchemin); }
+
+/* --------------------------------------------------------------------------
+   Scène
+   -------------------------------------------------------------------------- */
+#scene-conteneur { flex: 1; display: flex; flex-direction: column; }
+
+#scene-cadre {
+  position: relative;
+  width: 100%;
+  border: 6px solid;
+  border-image: linear-gradient(160deg, #8a6d3b, #5c4626 40%, #8a6d3b 70%, #4a3820) 1;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(243, 233, 210, 0.25);
+  background: #000;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+#scene { display: block; width: 100%; height: 100%; }
+
+#scene-legende {
+  color: #a4937a;
+  font-style: italic;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 0.55rem 0.5rem 0;
+  line-height: 1.4;
+}
+
+/* Points d'intérêt */
+#hotspots { position: absolute; inset: 0; pointer-events: none; }
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(243, 233, 210, 0.95);
+  background: radial-gradient(circle at 35% 30%, #d4a938, var(--or) 70%);
+  color: #221a10;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 0.92rem;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+  transition: transform 0.15s ease;
+}
+.hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 169, 56, 0.65);
+  animation: onde 2.2s ease-out infinite;
+}
+.hotspot:hover { transform: translate(-50%, -50%) scale(1.18); }
+
+.hotspot.decouvert {
+  background: radial-gradient(circle at 35% 30%, #4d7a5e, var(--vert-bretagne) 70%);
+  color: var(--parchemin);
+  border-color: rgba(243, 233, 210, 0.7);
+}
+.hotspot.decouvert::before { animation: none; opacity: 0; }
+
+@keyframes onde {
+  0%   { transform: scale(0.7); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Pied : progression + voyage
+   -------------------------------------------------------------------------- */
+#pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+}
+
+#progression { flex: 1; min-width: 220px; }
+
+#compteur-faits {
+  color: #cbb98f;
+  font-size: 0.88rem;
+  font-style: italic;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+#jauge {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(243, 233, 210, 0.14);
+  border: 1px solid rgba(212, 169, 56, 0.3);
+  overflow: hidden;
+}
+#jauge-remplie {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--or), var(--or-clair));
+  transition: width 0.45s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Carte de fait
+   -------------------------------------------------------------------------- */
+.fait-carte {
+  max-width: 560px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  background:
+    linear-gradient(165deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 45%),
+    var(--parchemin);
+  border: 1px solid #c9b689;
+  border-radius: 10px;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.65), inset 0 0 50px rgba(180, 150, 90, 0.22);
+  padding: 1.4rem 1.8rem 1.5rem;
+  transform: translateY(14px) scale(0.98);
+  transition: transform 0.3s ease;
+}
+.overlay.visible .fait-carte { transform: translateY(0) scale(1); }
+
+.fait-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+#fait-numero, .etiquette-quiz {
+  font-size: 0.78rem;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  color: var(--or);
+  border: 1px solid #d5bd85;
+  border-radius: 999px;
+  padding: 0.18rem 0.7rem;
+}
+
+.fait-carte h3 {
+  font-size: 1.45rem;
+  font-weight: normal;
+  font-variant: small-caps;
+  color: var(--rouge-sceau);
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+}
+
+#fait-badges { margin-bottom: 0.6rem; }
+
+.badge-hypothese {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: #7a5a10;
+  background: rgba(212, 169, 56, 0.22);
+  border: 1px dashed #b8942e;
+  border-radius: 4px;
+  padding: 0.1rem 0.5rem;
+}
+
+#fait-texte { font-size: 1rem; line-height: 1.6; }
+
+#fait-citation {
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--or);
+  background: rgba(184, 134, 11, 0.08);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--encre-douce);
+}
+
+.source {
+  margin-top: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--encre-douce);
+  border-top: 1px solid #ddceaa;
+  padding-top: 0.55rem;
+}
+
+/* --------------------------------------------------------------------------
+   Quiz
+   -------------------------------------------------------------------------- */
+.quiz-carte h3 { color: var(--encre); font-variant: normal; font-size: 1.2rem; }
+
+#quiz-options { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.9rem; }
+
+.quiz-option {
+  font-family: inherit;
+  font-size: 0.98rem;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border: 1px solid #c2ae82;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.35;
+}
+.quiz-option:hover:not(:disabled) { background: rgba(184, 134, 11, 0.15); border-color: var(--or); }
+.quiz-option.juste { background: rgba(47, 93, 70, 0.18); border-color: var(--vert-bretagne); font-weight: bold; }
+.quiz-option.faux { background: rgba(140, 47, 34, 0.14); border-color: var(--rouge-sceau); opacity: 0.7; }
+.quiz-option:disabled { cursor: default; }
+
+.quiz-retour {
+  margin-top: 0.8rem;
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+.quiz-retour.juste { color: var(--vert-bretagne); }
+.quiz-retour.faux { color: var(--rouge-sceau); }
+
+/* --------------------------------------------------------------------------
+   Voyage temporel
+   -------------------------------------------------------------------------- */
+#voyage-overlay { background: radial-gradient(circle at center, #241c14 0%, #0b0805 75%); }
+
+.voyage-contenu { text-align: center; position: relative; }
+
+#voyage-annee {
+  font-size: clamp(4rem, 14vw, 8.5rem);
+  color: var(--or-clair);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 40px rgba(212, 169, 56, 0.55);
+  letter-spacing: 0.05em;
+}
+
+#voyage-destination {
+  color: var(--parchemin);
+  font-style: italic;
+  font-size: 1.15rem;
+  margin-top: 0.6rem;
+  opacity: 0.85;
+}
+
+.voyage-anneaux { position: absolute; inset: -80px; pointer-events: none; }
+.voyage-anneaux i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 169, 56, 0.5);
+  animation: anneau 1.5s linear infinite;
+}
+.voyage-anneaux i:nth-child(2) { animation-delay: 0.5s; }
+.voyage-anneaux i:nth-child(3) { animation-delay: 1s; }
+
+@keyframes anneau {
+  0%   { transform: scale(0.4); opacity: 0; }
+  35%  { opacity: 0.8; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .intro-card { padding: 1.6rem 1.3rem; }
+  .intro-card h1 { font-size: 1.9rem; }
+  .entete-titre h2 { font-size: 1.2rem; }
+  .hotspot { width: 30px; height: 30px; font-size: 0.82rem; }
+  #pied { flex-direction: column; align-items: stretch; }
+  #btn-voyager { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- Écran d'introduction -->
+<div id="intro" class="overlay visible">
+  <div class="intro-card">
+    <div class="hermines" aria-hidden="true">⚜ ⚜ ⚜</div>
+    <h1>Le Château<br><span>à travers les âges</span></h1>
+    <p class="intro-sub">Saint-Aubin-du-Cormier · Ille-et-Vilaine</p>
+    <p class="intro-texte">
+      Vous voici aux portes d'un voyage de <strong>huit siècles</strong>.
+      D'aujourd'hui jusqu'en <strong>1223</strong>, remontez le temps époque par époque :
+      explorez chaque scène, découvrez les faits qui s'y cachent, puis répondez
+      à une question pour armer la machine à remonter le temps.
+    </p>
+    <p class="intro-source">
+      Tous les faits proviennent du rapport d'étude archéologique
+      <em>« Saint-Aubin-du-Cormier (35), Le Château. Fastes et malheurs d'un château ducal
+      dans les Marches de Bretagne »</em> (D.&nbsp;Etienne, G.&nbsp;Rousset, M.&nbsp;Quillivic — Éveha, 2022).
+      Rien n'est inventé&nbsp;: chaque fait cite sa page, et les hypothèses des archéologues
+      sont signalées <span class="badge-hypothese">hypothèse</span>.
+      Les vues sont des évocations stylisées d'après les restitutions du rapport (fig.&nbsp;134 et 280).
+    </p>
+    <button id="btn-commencer" class="btn-principal">Commencer la visite — aujourd'hui</button>
+    <button id="btn-reprendre" class="btn-secondaire" hidden>Reprendre ma visite</button>
+  </div>
+</div>
+
+<!-- Jeu -->
+<div id="jeu" hidden>
+  <header id="entete">
+    <div class="entete-titre">
+      <h2 id="epoque-nom"></h2>
+      <p id="epoque-dates"></p>
+    </div>
+    <nav id="frise" aria-label="Frise chronologique"></nav>
+  </header>
+
+  <main id="scene-conteneur">
+    <div id="scene-cadre">
+      <svg id="scene" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet"
+           role="img" aria-label="Vue stylisée du château"></svg>
+      <div id="hotspots"></div>
+    </div>
+    <p id="scene-legende"></p>
+  </main>
+
+  <footer id="pied">
+    <div id="progression">
+      <span id="compteur-faits"></span>
+      <div id="jauge"><div id="jauge-remplie"></div></div>
+    </div>
+    <button id="btn-voyager" class="btn-principal" disabled>Remonter le temps</button>
+  </footer>
+</div>
+
+<!-- Carte de fait -->
+<div id="fait-overlay" class="overlay">
+  <article class="fait-carte" role="dialog" aria-modal="true">
+    <div class="fait-entete">
+      <span id="fait-numero"></span>
+      <button id="fait-fermer" class="btn-fermer" aria-label="Fermer">✕</button>
+    </div>
+    <h3 id="fait-titre"></h3>
+    <div id="fait-badges"></div>
+    <p id="fait-texte"></p>
+    <blockquote id="fait-citation" hidden></blockquote>
+    <p id="fait-source" class="source"></p>
+  </article>
+</div>
+
+<!-- Quiz -->
+<div id="quiz-overlay" class="overlay">
+  <article class="fait-carte quiz-carte" role="dialog" aria-modal="true">
+    <div class="fait-entete">
+      <span class="etiquette-quiz">⚙ Machine à remonter le temps</span>
+      <button id="quiz-fermer" class="btn-fermer" aria-label="Fermer">✕</button>
+    </div>
+    <h3 id="quiz-question"></h3>
+    <div id="quiz-options"></div>
+    <p id="quiz-retour" class="quiz-retour" hidden></p>
+  </article>
+</div>
+
+<!-- Voyage temporel -->
+<div id="voyage-overlay" class="overlay">
+  <div class="voyage-contenu">
+    <div class="voyage-anneaux" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="voyage-annee">2026</div>
+    <p id="voyage-destination"></p>
+  </div>
+</div>
+
+<!-- Écran final -->
+<div id="fin-overlay" class="overlay">
+  <div class="intro-card">
+    <div class="hermines" aria-hidden="true">⚜ ⚜ ⚜</div>
+    <h1 class="fin-titre">1223</h1>
+    <p class="intro-sub">Vous avez remonté huit siècles</p>
+    <p class="intro-texte" id="fin-texte"></p>
+    <p class="intro-source">
+      Source unique&nbsp;: rapport d'étude archéologique Éveha 2022 (D.&nbsp;Etienne,
+      G.&nbsp;Rousset, M.&nbsp;Quillivic), <em>Saint-Aubin-du-Cormier (35), Le Château</em>.
+      Le site — inscrit Monument historique en 1926 — se visite librement&nbsp;:
+      c'est aujourd'hui un parc public.
+    </p>
+    <button id="btn-rejouer" class="btn-principal">Revoir la visite</button>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   Données du jeu — tous les faits proviennent du rapport d'étude
+   archéologique Éveha 2022 : D. Etienne, G. Rousset, M. Quillivic,
+   « Saint-Aubin-du-Cormier (35), Le Château. Fastes et malheurs d'un
+   château ducal dans les Marches de Bretagne ».
+   Les numéros de page renvoient à ce rapport. `incertain: true` signale
+   une hypothèse présentée comme telle par les archéologues.
+   Ordre des époques : d'aujourd'hui (index 0) vers 1223 (index 7).
+   ========================================================================== */
+
+const EPOQUES = [
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "aujourdhui",
+    nom: "Le parc et la mémoire",
+    dates: "Aujourd'hui",
+    annee: 2026,
+    legende: "Le site aujourd'hui : un parc public autour des vestiges — vue stylisée d'après le rapport Éveha 2022.",
+    faits: [
+      {
+        titre: "Le donjon coupé en deux",
+        texte: "La tour-maîtresse, fendue sur les quatre cinquièmes de sa hauteur depuis le démantèlement, reste l'emblème du site. La légende voudrait qu'on ait abattu la face « côté Bretagne » pour humilier les vaincus : le rapport la réfute.",
+        citation: "Cette volonté semble être une construction intellectuelle a posteriori.",
+        page: "p. 210",
+        pos: [372, 250]
+      },
+      {
+        titre: "Le pignon à la rosace",
+        texte: "Du grand logis subsiste un mur-pignon de 14 m de long, conservé sur 12,50 m de haut, percé d'une rosace. Intacte pendant près de six siècles, la rosace a perdu sa partie supérieure dans les années 1920, faute d'entretien.",
+        page: "p. 96-97 et 216",
+        pos: [510, 330]
+      },
+      {
+        titre: "Un parc départemental",
+        texte: "Le parc romantique est devenu propriété du Conseil général d'Ille-et-Vilaine en 1988, au titre des espaces naturels, et a rouvert au public. La partie est de la première enceinte, propriété communale, a été fouillée par J. Cucarull dans les années 1990.",
+        page: "p. 216",
+        pos: [620, 520]
+      },
+      {
+        titre: "Monument historique et arbres remarquables",
+        texte: "Le site est inscrit Monument historique depuis 1926. Le parc abrite des essences rares : un cormier (l'emblème de la commune), un hêtre pourpre près de la tour-maîtresse, la souche d'un séquoia, et une tonnelle de charmes au sommet de la tour T1 — dont les racines menacent la maçonnerie.",
+        page: "p. 214-215 et fiche signalétique",
+        pos: [470, 448]
+      },
+      {
+        titre: "L'étude archéologique de 2021",
+        texte: "Un vaste projet de mise en valeur est lancé en 2020. En 2021, les archéologues d'Éveha dressent un plan topographique et étudient le bâti ; en décembre 2021, le dégagement partiel du glacis maçonné du front nord permet enfin de l'observer. Ce jeu s'appuie sur leur rapport.",
+        page: "p. 190 et 216, fiche signalétique",
+        pos: [893, 425]
+      },
+      {
+        titre: "« Une ruine considérable »",
+        texte: "L'historien des fortifications Jean Mesqui décrivait en 1997 « une ruine mal connue et considérable ». Le rapport de 2022 conteste le « mal connue » — le site est désormais l'un des châteaux les mieux étudiés des Marches de Bretagne.",
+        citation: "Une ruine mal connue et considérable. — J. Mesqui, 1997",
+        page: "p. 217",
+        pos: [175, 495]
+      }
+    ],
+    quiz: {
+      question: "En quelle année le parc est-il devenu propriété du Département d'Ille-et-Vilaine ?",
+      options: ["1926, avec l'inscription Monument historique", "1988, au titre des espaces naturels", "2020, au lancement du projet de mise en valeur"],
+      bonne: 1,
+      explication: "Le parc romantique est acquis par le Conseil général en 1988 ; 1926 est l'inscription MH, 2020 le lancement du projet de mise en valeur (p. 216)."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "jardin",
+    nom: "Le jardin du gouverneur",
+    dates: "XVIIe – début XXe siècle",
+    annee: 1661,
+    legende: "La ruine apprivoisée : demeure du gouverneur, jardin d'agrément puis parc romantique — vue stylisée d'après le rapport Éveha 2022.",
+    faits: [
+      {
+        titre: "Le logis du gouverneur",
+        texte: "Au XVIIe siècle, le gouverneur Christophe Fouquet de Chalain, président à mortier au Parlement de Bretagne, se fait construire une demeure dans la barbacane ouest. Elle serait peut-être l'œuvre de l'architecte Pierre Corbineau, venu visiter le site en 1661.",
+        page: "p. 213",
+        incertain: true,
+        pos: [268, 425]
+      },
+      {
+        titre: "Les fossés deviennent jardin",
+        texte: "La moitié ouest du château est transformée en jardin d'agrément. Les fossés médiévaux, larges d'une trentaine de mètres, sont comblés — probablement dès le XVIIe siècle — donnant au site son relief adouci actuel.",
+        page: "p. 213-214",
+        incertain: true,
+        pos: [600, 478]
+      },
+      {
+        titre: "Le bassin au pied du donjon",
+        texte: "Un bassin rectangulaire de 11 m sur 5 à 8 m, à margelle et escalier, est creusé au pied sud de la tour-maîtresse. On l'appelle souvent « lavoir », mais le rapport juge cette interprétation « très discutable » : il s'agit plutôt d'un bassin d'agrément.",
+        page: "p. 214",
+        incertain: true,
+        pos: [432, 500]
+      },
+      {
+        titre: "La ville perd ses remparts",
+        texte: "Les remparts de la ville sont démantelés avant la Révolution. Un acte de 1797 mentionne le comblement d'une « douve verte » à l'est du château.",
+        page: "p. 214",
+        pos: [150, 468]
+      },
+      {
+        titre: "Le parc romantique des Pontallié",
+        texte: "À la fin du XIXe siècle, la famille Pontallié — dont un membre fut maire de Saint-Aubin de 1892 à 1908 — transforme le jardin en parc romantique : mur de clôture, essences rares, et même une grotte romantique aménagée sous la courtine nord.",
+        page: "p. 214-215",
+        pos: [745, 450]
+      },
+      {
+        titre: "Des moulins à vent sur le boulevard",
+        texte: "Le cadastre du début du XIXe siècle dessine deux structures circulaires au sommet de l'ancien boulevard d'artillerie, interprétées comme des moulins à vent. La guerre passée, la forteresse moud du grain.",
+        page: "p. 194 et 213",
+        incertain: true,
+        pos: [244, 362]
+      }
+    ],
+    quiz: {
+      question: "Qui se fait construire une demeure dans la barbacane ouest au XVIIe siècle ?",
+      options: ["Le gouverneur Christophe Fouquet de Chalain", "La famille Pontallié", "L'ingénieur Pierre Corbineau, pour lui-même"],
+      bonne: 0,
+      explication: "C'est le gouverneur Fouquet de Chalain ; Corbineau en serait peut-être l'architecte, et les Pontallié n'arrivent qu'à la fin du XIXe siècle (p. 213-215)."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "demantelement",
+    nom: "Le démantèlement",
+    dates: "À partir de 1490",
+    annee: 1490,
+    legende: "La forteresse mise à terre sur ordre de Charles VIII — vue stylisée d'après le rapport Éveha 2022.",
+    faits: [
+      {
+        titre: "L'ordre de Charles VIII",
+        texte: "En décembre 1490, Anne de Bretagne épouse par procuration Maximilien de Habsbourg, ennemi de la France — une violation du traité du Verger. En représailles, Charles VIII ordonne le démantèlement du château, engagé à partir de 1490.",
+        page: "p. 208, 210 et 217",
+        pos: [180, 420]
+      },
+      {
+        titre: "Six mille hommes pour démolir",
+        texte: "J. Cucarull attribue la démolition à la bande d'artillerie dite « des lisières de Bretagne » : 6 000 hommes à pied, 400 hommes d'armes et une trentaine de pièces d'artillerie — la même troupe qui détruisit les fortifications de Dol-de-Bretagne.",
+        page: "p. 213",
+        incertain: true,
+        pos: [618, 452]
+      },
+      {
+        titre: "« L'extrême difficulté »",
+        texte: "Un siècle plus tard, le chroniqueur Bertrand d'Argentré rapporte encore l'extrême difficulté qu'ont eue les ouvriers à mettre le château à terre — témoignage de la qualité exceptionnelle de la construction du XIIIe siècle.",
+        citation: "… l'extrême difficulté qu'ont eu les ouvriers à le mettre à terre.",
+        page: "p. 46 et 210-211",
+        pos: [742, 396]
+      },
+      {
+        titre: "Une destruction calculée",
+        texte: "Le démantèlement est méthodique et symbolique : il ne vise pas à faire disparaître la forteresse « mais à lui ôter ses capacités militaires tout en laissant suffisamment de vestiges pour que son souvenir perdure ». Le pignon à la rosace, lui, reste debout.",
+        page: "p. 210",
+        pos: [510, 330]
+      },
+      {
+        titre: "Les traces des démolisseurs",
+        texte: "Les fouilles ont livré les traces du chantier de destruction : deux monnaies datées de 1467 et 1490, des trous de poteau, un outil en fer de 10 kg, et un coin en fer resté fiché au sommet de la tour d'artillerie T17.",
+        page: "p. 212-213",
+        pos: [740, 382]
+      },
+      {
+        titre: "Pourquoi cette moitié-là ?",
+        texte: "La moitié abattue de la tour-maîtresse est vraisemblablement celle qui, percée de fenêtres et d'escaliers, demandait le moins d'efforts aux démolisseurs — et non, comme le veut la légende, la face tournée « vers la Bretagne ».",
+        page: "p. 210",
+        incertain: true,
+        pos: [372, 235]
+      }
+    ],
+    quiz: {
+      question: "Quel événement déclenche le démantèlement du château ?",
+      options: ["La bataille de Saint-Aubin de 1488", "Le mariage d'Anne de Bretagne avec Maximilien de Habsbourg", "La mort de François II"],
+      bonne: 1,
+      explication: "C'est le mariage par procuration de décembre 1490, violation du traité du Verger, qui provoque les représailles de Charles VIII (p. 208-210)."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "guerrefolle",
+    nom: "La Guerre folle et la chute",
+    dates: "1487 – 1491",
+    annee: 1488,
+    legende: "Le siège de septembre 1487 ; la grande bataille se joue le 28 juillet 1488, à quelques kilomètres à l'ouest — vue stylisée d'après le rapport Éveha 2022.",
+    faits: [
+      {
+        titre: "Cinquante hommes contre une armée",
+        texte: "Le 10 septembre 1487, le château se rend à l'armée française. Le capitaine Guillaume de Rosnyvinen ne disposait que de 20 archers et de 30 à 40 autres personnes — 50 à 60 hommes « là où il en eut fallu sept à huit cents » — pour près de 900 m de courtines, face à une armée forte, dit-on, de 14 000 hommes (chiffre peut-être exagéré).",
+        page: "p. 165 et 169-170",
+        pos: [620, 330]
+      },
+      {
+        titre: "La brèche",
+        texte: "Assailli depuis la ville, le nord et les rochers de Bécherel, le château voit l'artillerie française ouvrir une brèche large de « cinq à six hommes de front ». Les défenseurs tuent 60 à 80 assaillants avant que la garnison n'impose la reddition à son capitaine.",
+        page: "p. 170",
+        pos: [516, 382]
+      },
+      {
+        titre: "28 juillet 1488 : la bataille",
+        texte: "À la Lande de la Rencontre, à quelques kilomètres à l'ouest, 11 à 12 000 Bretons affrontent environ 10 000 Français — mercenaires suisses et « la meilleure artillerie de l'époque ». Après quatre heures de combat, la défaite bretonne est « totale et sanglante » : 5 à 8 000 tués, et Louis d'Orléans capturé.",
+        page: "p. 166",
+        pos: [85, 378]
+      },
+      {
+        titre: "Le traité du Verger",
+        texte: "Le 19 août 1488, François II signe le traité du Verger : hommage lige au roi, interdiction de troupes étrangères et surtout interdiction de marier sa fille Anne sans l'accord du roi. En gage, quatre châteaux sont remis à la France : Dinan, Saint-Malo, Fougères… et Saint-Aubin-du-Cormier.",
+        page: "p. 166",
+        pos: [372, 180]
+      },
+      {
+        titre: "Anne, duchesse à onze ans",
+        texte: "François II meurt le 9 septembre 1488 d'une chute de cheval, trois semaines après le traité. Sa fille Anne, âgée de 11 ans, hérite d'un duché endetté et sous influence française. Le 6 décembre 1491, elle épouse Charles VIII à Langeais et devient reine de France.",
+        page: "p. 166 et 208",
+        pos: [852, 330]
+      },
+      {
+        titre: "Le capitaine dépouillé… puis innocenté",
+        texte: "Après la reddition, Guillaume de Rosnyvinen est dépouillé par le capitaine de Rennes Jacques Guibé — vaisselle d'argent, joyaux de sa femme, meubles — et privé de sa charge. François II l'innocente de toute trahison et ordonne la restitution de ses biens.",
+        page: "p. 170",
+        pos: [232, 472]
+      }
+    ],
+    quiz: {
+      question: "Combien d'hommes défendaient le château lors du siège de septembre 1487 ?",
+      options: ["Environ 700 à 800", "Environ 50 à 60", "Environ 14 000"],
+      bonne: 1,
+      explication: "50 à 60 hommes seulement, « là où il en eut fallu sept à huit cents » ; 14 000 est l'effectif prêté à l'armée assiégeante (p. 169-170)."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "artillerie",
+    nom: "La forteresse d'artillerie",
+    dates: "v. 1450 – 1480",
+    annee: 1475,
+    legende: "La seconde enceinte et ses tours à canons — vue stylisée d'après la restitution du rapport Éveha 2022 (fig. 280).",
+    faits: [
+      {
+        titre: "Une superficie quadruplée",
+        texte: "La seconde enceinte englobe totalement le château de Pierre de Dreux : d'environ 10 000 m², le site passe à près de 40 000 m², avec près de 900 m de courtines. Sa datation reste incertaine, entre les années 1450 et 1480.",
+        page: "p. 167 et 170",
+        incertain: true,
+        pos: [733, 520]
+      },
+      {
+        titre: "Le conseil de Richemont",
+        texte: "En mars 1449, Fougères est prise par ruse par le mercenaire François de Surienne pour le compte des Anglais. Selon la chronique de Pierre Le Baud, le connétable Arthur de Richemont conseille alors au duc François Ier de fortifier Saint-Aubin — probablement l'origine de la seconde enceinte.",
+        page: "p. 161-162",
+        incertain: true,
+        pos: [198, 438]
+      },
+      {
+        titre: "La « tour neuve » T17",
+        texte: "Au centre du front nord, une tour de 21,50 m de diamètre est intégralement remblayée de terre et de blocs, « la masse des terres servant à encaisser les vibrations des tirs de canon » — un dispositif encore rare à la fin du XVe siècle. Sa fente de tir la date vers 1475-1480 : « l'un des premiers exemples bretons d'une tour spécifiquement adaptée à l'usage de l'artillerie à poudre ».",
+        page: "p. 179-190 et 217",
+        pos: [724, 332]
+      },
+      {
+        titre: "Le souterrain qui n'en est pas un",
+        texte: "Les casemates enterrées de la tour T17 sont desservies par un couloir voûté de 14 m de long et 90 cm de large. C'est lui qui est à l'origine de la légende d'un souterrain reliant Saint-Aubin… à Fougères, à 17 km de là.",
+        page: "p. 184-186",
+        pos: [772, 352]
+      },
+      {
+        titre: "Le front nord : Frillouse et Le Perier",
+        texte: "Le front nord s'étire sur plus de 280 m : tour Frillouse (T18, 25 m de diamètre, cinq archères), tour Le Perier (T16, jusqu'à 40 m de diamètre, neuf archères, des blocs de grès de plus de 3 m de long) et un glacis maçonné haut de 11 à 12 m.",
+        page: "p. 171-193",
+        pos: [893, 400]
+      },
+      {
+        titre: "Boulevard et barbacanes",
+        texte: "Face à la ville, l'entrée est défendue en profondeur : un boulevard d'artillerie pentagonal d'environ 55 m de long, puis une barbacane en U d'au moins 35 m. Le rapport propose que l'accès principal passait par le boulevard puis la barbacane, via deux ponts amovibles.",
+        page: "p. 195-201",
+        incertain: true,
+        pos: [258, 428]
+      }
+    ],
+    quiz: {
+      question: "Pourquoi la tour T17 est-elle intégralement remblayée de terre ?",
+      options: ["Pour encaisser les vibrations des tirs de canon", "Pour combler un ancien souterrain vers Fougères", "Parce qu'elle menaçait de s'effondrer"],
+      bonne: 0,
+      explication: "La masse des terres encaisse les vibrations des tirs — un dispositif rare fin XVe, généralisé au siècle suivant (p. 179-190)."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "jeanv",
+    nom: "Les grands travaux de Jean V",
+    dates: "Années 1430",
+    annee: 1435,
+    legende: "Le chantier de 1435 : le château devient résidence ducale — vue stylisée d'après le rapport Éveha 2022.",
+    faits: [
+      {
+        titre: "Le devis du 29 juin 1435",
+        texte: "Le duc Jean V passe contrat avec les maîtres maçons Jehan Huet, Guillaume Videber et Pierre Desprez, pour la somme de 1 433 livres, 14 sous et 2 deniers : « portes, usseries, cannionières, arbalestrières, cheminées, machecoullaiz »… et une chapelle.",
+        citation: "…ediffier et faire de euvre de maczon et de taille, la reparacion necessaire estre faite oud. Chasteau de Saint Aubin.",
+        page: "p. 124",
+        pos: [782, 385]
+      },
+      {
+        titre: "La chapelle aux trois fenêtres",
+        texte: "La chapelle est bâtie au rez-de-chaussée, « en l'endroit où sont les celiers », haute de 14 pieds et percée de trois grandes fenêtres. Au-dessus : une chambre de parement pour recevoir, et un galetas sous les combles pour loger les serviteurs.",
+        citation: "Et sera la chappelle doud. Chasteau faitte par terre en l'endroit où sont les celiers doud. lieu et y ara III grandes fenestres…",
+        page: "p. 124-125",
+        pos: [688, 362]
+      },
+      {
+        titre: "Le « grand vir »",
+        texte: "Un grand escalier à vis de pierre de taille, « dès la terre jucques en hault », dessert toutes les chambres du nouveau logis. Cinq marches très usées en subsistent, dégagées lors des fouilles.",
+        page: "p. 124 et 127-129",
+        pos: [744, 330]
+      },
+      {
+        titre: "Les « deux tours neuffves »",
+        texte: "Les tours jumelles du XIIIe siècle, à l'est, sont rechemisées d'une maçonnerie de 2 à 2,20 m d'épaisseur : leur diamètre dépasse alors 11 m. Elles reçoivent canonnière (4,40 m de long), latrines, mâchicoulis et toits coniques.",
+        page: "p. 134-141",
+        pos: [852, 342]
+      },
+      {
+        titre: "Des canons dès les années 1430",
+        texte: "Les comptes ducaux mentionnent 40 sous payés à Jean Chobé « pour avoir gardé les canons du château », et en 1436 des ouvriers façonnent des « pierres à canons ». Les fouilles ont livré ces boulets de pierre, de 7,5 à 20 cm de diamètre.",
+        page: "p. 124",
+        pos: [640, 458]
+      },
+      {
+        titre: "Le confort du duc",
+        texte: "La grosse tour reçoit un cinquième niveau : cheminée monumentale de 1,60 m sur 2,20 m aux chapiteaux à ressauts, fenêtre à coussièges, galerie de hourds. L'est du château passe du militaire au résidentiel — une « loge ducale » à coussiège de granit aurait même permis au duc de suivre la messe à l'écart.",
+        page: "p. 141 et 148-155",
+        incertain: true,
+        pos: [372, 168]
+      }
+    ],
+    quiz: {
+      question: "Combien coûte le grand chantier commandé par Jean V en 1435 ?",
+      options: ["237 livres pour trois ans", "1 433 livres, 14 sous et 2 deniers", "166 000 livres tournois"],
+      bonne: 1,
+      explication: "C'est le montant du devis passé avec les maîtres maçons Huet, Videber et Desprez ; 237 livres est la ferme des foires, 166 000 livres le trésor de Jean II (p. 114 et 124)."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "succession",
+    nom: "L'épreuve de la guerre de Succession",
+    dates: "1341 – 1381",
+    annee: 1341,
+    legende: "La ville brûle, le château tient — vue stylisée d'après le rapport Éveha 2022.",
+    faits: [
+      {
+        titre: "La ville pillée et brûlée",
+        texte: "Fin 1341, pendant la guerre de Succession de Bretagne, Charles de Blois poursuit les habitants de Saint-Aubin sortis en armes, entre dans la ville, la pille et l'incendie. Elle « ne devait pas être close de murailles » — l'épisode reste débattu entre historiens.",
+        page: "p. 118-119",
+        incertain: true,
+        pos: [180, 420]
+      },
+      {
+        titre: "« Mout estoit fort »",
+        texte: "Le château, lui, résiste à tous les assauts. La Chronique Normande en témoigne — c'est l'un des plus beaux hommages rendus à la forteresse de Pierre de Dreux.",
+        citation: "Mais le chastel se tint, car mout estoit fort, et le gardoit un chevalier, nommé Papellons de Saint Gile.",
+        page: "p. 119",
+        pos: [620, 330]
+      },
+      {
+        titre: "La chute de 1342",
+        texte: "En mai 1342, selon La Borderie, Papillon de Saint-Gile, sans espoir de renfort, finit par rendre le château à Charles de Blois.",
+        page: "p. 119",
+        incertain: true,
+        pos: [372, 185]
+      },
+      {
+        titre: "Vingt-trois ans de guerre",
+        texte: "La mort de Jean III sans héritier, le 30 avril 1341, déclenche la guerre de Succession de Bretagne entre Montfort et Blois-Penthièvre. Elle s'achève à la bataille d'Auray (29 septembre 1364), où meurt Charles de Blois, puis au traité de Guérande (1365).",
+        page: "p. 115-120",
+        pos: [255, 480]
+      },
+      {
+        titre: "Une garnison française",
+        texte: "Vers 1373-1379, Saint-Aubin figure parmi la douzaine de places bretonnes tenues par une garnison française — La Borderie l'affirme sans citer ses sources. Le château est rendu à Jean IV après le second traité de Guérande (4 avril 1381), vraisemblablement au cours de l'été.",
+        page: "p. 121-122",
+        incertain: true,
+        pos: [700, 358]
+      },
+      {
+        titre: "Le siècle de paix",
+        texte: "Avant la tourmente, le château a connu un long siècle tranquille : règnes de Jean Ier (65 ans de règne !), Jean II, Arthur II et Jean III ; duché érigé en pairie de France en 1297 ; et un trésor ducal de 166 000 livres tournois au testament de Jean II (1305).",
+        page: "p. 113-115",
+        pos: [950, 548]
+      }
+    ],
+    quiz: {
+      question: "Qui défend victorieusement le château contre Charles de Blois en 1341 ?",
+      options: ["Guillaume de Rosnyvinen", "Papillon de Saint-Gile", "Arthur de Richemont"],
+      bonne: 1,
+      explication: "« …et le gardoit un chevalier, nommé Papellons de Saint Gile » (Chronique Normande, p. 119). Rosnyvinen et Richemont appartiennent au XVe siècle."
+    }
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: "fondation",
+    nom: "La fondation de Pierre de Dreux",
+    dates: "1223 – 1250",
+    annee: 1223,
+    legende: "« Castrum nostrum novum » : le château neuf de Pierre Mauclerc — vue stylisée d'après la restitution du rapport Éveha 2022 (fig. 134).",
+    faits: [
+      {
+        titre: "1223 : « notre nouvelle place-forte »",
+        texte: "Pierre de Dreux dit Mauclerc, baillistre de Bretagne et cousin du roi, fonde château et bourg dans la forêt de Rennes en 1223. Le 17 mai 1225, il accorde ses privilèges aux habitants — moyennant un cens annuel de 5 sous — et le château est alors « achevé, ou quasiment » : un chantier de peut-être trois ans seulement.",
+        citation: "castrum nostrum novum situm in foresta nostra redonensi — charte du 17 mai 1225",
+        page: "p. 40-41 et 45",
+        pos: [620, 330]
+      },
+      {
+        titre: "Un château « français » en Bretagne",
+        texte: "C'est le premier exemple présumé de château philippien en Bretagne, doté de la première tour-maîtresse cylindrique du duché : 16 à 18 m de diamètre à la base, murs de 3,50 m d'épaisseur, base pleine de 7 à 8 m surmontée de 25 m d'élévation. Un manifeste architectural venu de France.",
+        page: "p. 45 et 50-70",
+        incertain: true,
+        pos: [372, 225]
+      },
+      {
+        titre: "Dix tours, un seul accès",
+        texte: "L'enceinte polygonale, longue d'environ 75 m, compte dix tours. On n'y entre que par le sud : un châtelet à tours jumelles (passage de 2,40 à 2,60 m), pont dormant et pont-levis franchissant un fossé large d'environ 28 m et profond de 8 à 10 m, en partie creusé dans le rocher.",
+        page: "p. 70-77 et 105-110",
+        pos: [545, 452]
+      },
+      {
+        titre: "Un acte politique… et un terrain de chasse",
+        texte: "Défendre Rennes entre Fougères et Vitré, rappeler la puissance ducale aux barons, valoriser la forêt : la fondation est « avant tout un acte politique ». Mais le seul objectif explicite de la charte de 1225 est… la chasse, à travers les « breuils » réservés au duc.",
+        page: "p. 40 et 43-44",
+        pos: [1050, 400]
+      },
+      {
+        titre: "1231 : l'épreuve du feu",
+        texte: "Déclaré coupable de forfaiture en 1230, Pierre voit l'armée de Louis IX assiéger Saint-Aubin en 1231. La trêve est signée le 4 juillet 1231 « in castris prope Sanctum Albinum » — au camp devant Saint-Aubin. C'est la seule fois où la présence de Pierre y est attestée. Le rapport glisse : « On espère pour lui, au vu de l'ampleur des travaux, qu'il a pu un tant soit peu profiter du site pour y faire au moins une chasse. »",
+        page: "p. 111",
+        pos: [225, 470]
+      },
+      {
+        titre: "L'étang et le marché du jeudi",
+        texte: "Pierre fait creuser l'étang de la Rouvraie, mentionné dans la charte de 1237 : protection, assainissement et pisciculture. La même année, le marché passe du mardi au jeudi — il se tient toujours le jeudi à Saint-Aubin, huit siècles plus tard.",
+        page: "p. 41",
+        pos: [950, 545]
+      }
+    ],
+    quiz: {
+      question: "Quelle est la seule occasion où la présence de Pierre de Dreux est attestée à Saint-Aubin ?",
+      options: ["La pose de la première pierre en 1223", "Une grande chasse dans les breuils en 1225", "La trêve signée au camp du siège, le 4 juillet 1231"],
+      bonne: 2,
+      explication: "La trêve du 4 juillet 1231, signée « in castris prope Sanctum Albinum », est la seule présence physiquement attestée du fondateur sur son site (p. 111)."
+    }
+  }
+];
+
+const TEXTE_FIN = "Du parc paisible d'aujourd'hui au chantier fulgurant de Pierre Mauclerc, vous avez traversé huit siècles : un château « français » planté dans les Marches de Bretagne, un siècle de paix, les flammes de 1341, le confort ducal de Jean V, les tours à canons, la chute de 1487-1488, le démantèlement… et la lente métamorphose d'une forteresse en jardin. Le marché de Saint-Aubin, lui, se tient toujours le jeudi — comme en 1237.";
+</script>
+<script>
+/* ==========================================================================
+   Scènes SVG — évocations stylisées du château à chaque époque,
+   d'après les restitutions du rapport Éveha 2022 (fig. 134 et 280).
+   Vue depuis le sud : la ville à gauche (ouest), l'étang et le bois
+   de Rumignon à droite (est), le château sur sa crête rocheuse.
+   ========================================================================== */
+
+"use strict";
+
+/* ---------- petit générateur pseudo-aléatoire déterministe ---------- */
+function prng(seed) {
+  let s = seed;
+  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+
+/* ---------- palettes par époque ---------- */
+const PALETTES = {
+  fondation:     { cielH: "#89aec9", cielB: "#f2dCA6", soleil: "#f7e7b5", foret: "#4c6b45", foret2: "#3c5738",
+                   terre: "#8a915f", roche: "#9b8f74", pierre: "#b3a288", pierreO: "#a08a6a", trait: "#6e5f49",
+                   toit: "#7a5b39", bois: "#6e4f2e", eau: "#7fa3a8", eauF: "#5c8288", toitV: "#8a6a45", fosse: "#5d5342" },
+  succession:    { cielH: "#5b4a55", cielB: "#cf7d4a", soleil: "#e8a75c", foret: "#44503b", foret2: "#363f30",
+                   terre: "#7d7a52", roche: "#8d8069", pierre: "#a8977e", pierreO: "#957f61", trait: "#665741",
+                   toit: "#6e5233", bois: "#5f4428", eau: "#8a8a7a", eauF: "#67685c", toitV: "#7d5f3e", fosse: "#524936" },
+  jeanv:         { cielH: "#8fbcd9", cielB: "#eee6c4", soleil: "#f8f0c8", foret: "#4e7048", foret2: "#3e5a3a",
+                   terre: "#8f9862", roche: "#a09378", pierre: "#bcac93", pierreO: "#a8926f", trait: "#6e5f49",
+                   toit: "#5c6470", bois: "#6e4f2e", eau: "#7fa8b0", eauF: "#5c868e", toitV: "#8a6a45", fosse: "#5d5342" },
+  artillerie:    { cielH: "#6d8296", cielB: "#dcc9a2", soleil: "#eedFAF", foret: "#465e41", foret2: "#374c35",
+                   terre: "#83895b", roche: "#948871", pierre: "#b1a189", pierreO: "#9c866a", trait: "#645741",
+                   toit: "#565e6a", bois: "#644828", eau: "#728f9a", eauF: "#547079", toitV: "#7d5f3e", fosse: "#544b3a" },
+  guerrefolle:   { cielH: "#4c5266", cielB: "#b98d52", soleil: "#d8b06a", foret: "#3f5039", foret2: "#32402e",
+                   terre: "#7a7c52", roche: "#8a7f6a", pierre: "#a4957e", pierreO: "#8f7a5f", trait: "#5d5140",
+                   toit: "#4e565f", bois: "#5a4025", eau: "#6c8085", eauF: "#4f6468", toitV: "#715738", fosse: "#4c4436" },
+  demantelement: { cielH: "#7e858b", cielB: "#cfc6b2", soleil: "#ded4bb", foret: "#4a5c44", foret2: "#3a4a37",
+                   terre: "#85895e", roche: "#95young", pierre: "#aca08a", pierreO: "#978468", trait: "#665a46",
+                   toit: "#5c5c5c", bois: "#6a4d2c", eau: "#7d99a0", eauF: "#5c7880", toitV: "#7d6448", fosse: "#575040" },
+  jardin:        { cielH: "#a3bfd0", cielB: "#f3e1b8", soleil: "#f9ecc2", foret: "#557250", foret2: "#445d42",
+                   terre: "#8f9c64", roche: "#9d9078", pierre: "#aa9e88", pierreO: "#968569", trait: "#6a5e4a",
+                   toit: "#4e5a68", bois: "#6e4f2e", eau: "#83a9ae", eauF: "#628a90", toitV: "#7a6248", fosse: "#6e7a4e" },
+  aujourdhui:    { cielH: "#7db4e0", cielB: "#eaf3f6", soleil: "#fdf6d8", foret: "#4e7a52", foret2: "#3d6343",
+                   terre: "#7fa668", roche: "#9a9182", pierre: "#a9a08e", pierreO: "#948a74", trait: "#6c6252",
+                   toit: "#5a6672", bois: "#6e5638", eau: "#6fa9c9", eauF: "#4f89a9", toitV: "#8c7a68", fosse: "#77a061" }
+};
+PALETTES.demantelement.roche = "#958a73";
+
+/* ==========================================================================
+   Briques de dessin (chaînes SVG)
+   ========================================================================== */
+
+function defsCommunes(p) {
+  return `<defs>
+    <linearGradient id="gCiel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${p.cielH}"/><stop offset="1" stop-color="${p.cielB}"/>
+    </linearGradient>
+    <linearGradient id="gPierre" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${p.pierre}"/><stop offset="0.55" stop-color="${p.pierre}"/>
+      <stop offset="1" stop-color="${p.pierreO}"/>
+    </linearGradient>
+    <linearGradient id="gEau" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${p.eau}"/><stop offset="1" stop-color="${p.eauF}"/>
+    </linearGradient>
+    <radialGradient id="gVignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.62" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1a140d" stop-opacity="0.34"/>
+    </radialGradient>
+  </defs>`;
+}
+
+const ciel = () => `<rect width="1200" height="675" fill="url(#gCiel)"/>`;
+
+function soleil(x, y, r, c) {
+  return `<circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="${c}" opacity="0.22"/>
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0.9"/>`;
+}
+
+function nuage(x, y, s, op) {
+  return `<g fill="#fff" opacity="${op}">
+    <ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${10 * s}"/>
+    <ellipse cx="${x + 20 * s}" cy="${y - 7 * s}" rx="${22 * s}" ry="${8 * s}"/>
+    <ellipse cx="${x - 22 * s}" cy="${y - 4 * s}" rx="${18 * s}" ry="${7 * s}"/>
+  </g>`;
+}
+
+function oiseaux(x, y) {
+  const o = (a, b) => `<path d="M${a},${b} q4,-4 8,0 q4,-4 8,0" stroke="#3a332a" stroke-width="1.4" fill="none" opacity="0.7"/>`;
+  return o(x, y) + o(x + 26, y - 9) + o(x + 9, y + 10);
+}
+
+function foret(yBase, h, c, x0, x1, seed) {
+  const r = prng(seed);
+  let d = `M${x0},${yBase + 4}`;
+  for (let x = x0; x <= x1; x += 26) d += ` Q${x + 13},${yBase - h - r() * h} ${x + 26},${yBase - r() * 6}`;
+  d += ` L${x1},${yBase + 4} Z`;
+  return `<path d="${d}" fill="${c}"/>`;
+}
+
+function etang(p) {
+  return `<path d="M866,675 L880,512 Q960,494 1050,500 L1200,512 L1200,675 Z" fill="url(#gEau)"/>
+    <g stroke="#e8f0ea" stroke-width="1.6" opacity="0.4">
+      <line x1="920" y1="560" x2="1010" y2="560"/><line x1="1030" y1="596" x2="1140" y2="596"/>
+      <line x1="900" y1="630" x2="985" y2="630"/>
+    </g>`;
+}
+
+function sol(p) {
+  return `<rect x="0" y="432" width="1200" height="243" fill="${p.terre}"/>
+    <path d="M0,470 Q160,442 320,462 L320,675 L0,675 Z" fill="${p.terre}" opacity="0.7"/>`;
+}
+
+function butte(p, o = {}) {
+  let s = `<path d="M276,675 L306,452 Q318,412 342,404 L888,404 Q914,414 926,458 L950,675 Z" fill="${p.roche}"/>
+    <path d="M282,650 Q400,600 620,595 Q840,592 944,652 L950,675 L276,675 Z" fill="${p.terre}" opacity="0.75"/>
+    <g stroke="${p.trait}" stroke-width="1.3" opacity="0.35">
+      <line x1="300" y1="540" x2="330" y2="528"/><line x1="288" y1="596" x2="324" y2="586"/>
+      <line x1="500" y1="560" x2="540" y2="556"/><line x1="700" y1="548" x2="742" y2="552"/>
+      <line x1="905" y1="540" x2="935" y2="552"/><line x1="918" y1="604" x2="946" y2="612"/>
+    </g>
+    <ellipse cx="380" cy="590" rx="14" ry="6" fill="${p.foret}" opacity="0.55"/>
+    <ellipse cx="820" cy="600" rx="17" ry="7" fill="${p.foret2}" opacity="0.5"/>`;
+  if (!o.sansChemin) s += `<path d="M60,520 Q330,540 610,480" fill="none" stroke="#b9a67f" stroke-width="9" opacity="0.65" stroke-linecap="round"/>`;
+  return s;
+}
+
+function fosse(p) {
+  return `<path d="M336,410 L878,410 L862,470 L354,470 Z" fill="${p.fosse}"/>
+    <path d="M336,410 L878,410 L874,424 L342,424 Z" fill="#000" opacity="0.22"/>
+    <path d="M354,470 L862,470 L866,478 L350,478 Z" fill="${p.roche}" opacity="0.9"/>
+    <path d="M354,470 L862,470 L860,473 L356,473 Z" fill="#fff" opacity="0.14"/>`;
+}
+
+function pelouse(p) {
+  return `<path d="M336,410 L878,410 L862,470 L354,470 Z" fill="${p.fosse}" opacity="0.85"/>`;
+}
+
+/* ---------- éléments bâtis ---------- */
+
+function pierres(x, y, w, h, seed, trait) {
+  const r = prng(seed);
+  let s = "";
+  const n = Math.max(3, Math.floor(w * h / 620));
+  for (let i = 0; i < n; i++) {
+    const px = x + 4 + r() * (w - 14), py = y + 4 + r() * (h - 8);
+    s += `<line x1="${px}" y1="${py}" x2="${px + 6 + r() * 7}" y2="${py}"/>`;
+  }
+  return `<g stroke="${trait}" stroke-width="1" opacity="0.3">${s}</g>`;
+}
+
+function creneaux(x, y, w, trait) {
+  let s = "";
+  for (let i = x; i < x + w - 6; i += 13) s += `<rect x="${i}" y="${y - 7}" width="7" height="7"/>`;
+  return `<g fill="url(#gPierre)" stroke="${trait}" stroke-width="0.6">${s}</g>`;
+}
+
+function fanion(x, y, c) {
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 16}" stroke="#4a3a26" stroke-width="1.6"/>
+          <path d="M${x},${y - 16} L${x + 13},${y - 12.5} L${x},${y - 9} Z" fill="${c}"/>`;
+}
+
+function haut(cx, yTop, w, o, p) {
+  let s = "", yc = yTop;
+  if (o.hourds) {
+    s += `<rect x="${cx - w / 2 - 6}" y="${yTop - 11}" width="${w + 12}" height="11" fill="${p.bois}" stroke="${p.trait}" stroke-width="0.7"/>
+          <line x1="${cx - w / 2 - 5}" y1="${yTop}" x2="${cx - w / 2 + 3}" y2="${yTop + 7}" stroke="${p.bois}" stroke-width="1.5"/>
+          <line x1="${cx + w / 2 + 5}" y1="${yTop}" x2="${cx + w / 2 - 3}" y2="${yTop + 7}" stroke="${p.bois}" stroke-width="1.5"/>`;
+    yc = yTop - 11;
+  }
+  if (o.cone) {
+    const cw = w / 2 + (o.hourds ? 9 : 4), ch = o.coneH || w * 0.9;
+    s += `<path d="M${cx - cw},${yc} L${cx},${yc - ch} L${cx + cw},${yc} Z" fill="${o.coneC || p.toit}" stroke="${p.trait}" stroke-width="0.8"/>`;
+    if (o.fanion) s += fanion(cx, yc - ch, o.fanion);
+  } else if (o.creneaux) {
+    s += creneaux(cx - w / 2, yc, w, p.trait);
+    if (o.fanion) s += fanion(cx, yc - 7, o.fanion);
+  }
+  return s;
+}
+
+function tour(cx, baseY, w, h, p, o = {}) {
+  const yTop = baseY - h;
+  let s = "";
+  if (o.talus) {
+    s += `<path d="M${cx - w * 0.72},${baseY} L${cx - w / 2},${baseY - o.talus} L${cx + w / 2},${baseY - o.talus} L${cx + w * 0.72},${baseY} Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+  }
+  if (o.jagged) {
+    const r = prng(cx * 7 + 13);
+    let d = `M${cx - w / 2},${baseY} L${cx - w / 2},${yTop + r() * 10}`;
+    for (let x = cx - w / 2; x < cx + w / 2; x += w / 5) d += ` L${x + w / 10},${yTop + r() * 16} L${x + w / 5},${yTop + 4 + r() * 12}`;
+    d += ` L${cx + w / 2},${baseY} Z`;
+    s += `<path d="${d}" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+  } else {
+    s += `<rect x="${cx - w / 2}" y="${yTop}" width="${w}" height="${h}" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+    s += haut(cx, yTop, w, o, p);
+  }
+  s += pierres(cx - w / 2, yTop, w, h, cx * 3 + 5, p.trait);
+  if (o.archeres) {
+    const n = o.archeres;
+    for (let i = 1; i <= n; i++)
+      s += `<rect x="${cx - w / 2 + (w / (n + 1)) * i - 1.2}" y="${yTop + h * 0.32}" width="2.4" height="12" fill="#2f2820"/>`;
+  }
+  return s;
+}
+
+function courtine(x1, x2, baseY, h, p, o = {}) {
+  const w = x2 - x1, yTop = baseY - h;
+  let s;
+  if (o.jagged) {
+    const r = prng(x1 * 3 + 7);
+    let d = `M${x1},${baseY} L${x1},${yTop + 6 + r() * 8}`;
+    for (let x = x1; x < x2; x += 22) d += ` L${x + 11},${yTop + r() * (o.ruineH || 18)} L${x + 22},${yTop + 5 + r() * (o.ruineH || 16)}`;
+    d += ` L${x2},${baseY} Z`;
+    s = `<path d="${d}" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+  } else {
+    s = `<rect x="${x1}" y="${yTop}" width="${w}" height="${h}" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+    if (o.creneaux) s += creneaux(x1, yTop, w, p.trait);
+    if (o.hourds) s += `<rect x="${x1}" y="${yTop - 9}" width="${w}" height="9" fill="${p.bois}" stroke="${p.trait}" stroke-width="0.6"/>`;
+  }
+  s += pierres(x1, yTop, w, h, x1 * 5 + 3, p.trait);
+  if (o.breche) {
+    const bx = o.breche;
+    s += `<path d="M${bx - 16},${baseY} L${bx - 9},${yTop + 6} L${bx - 2},${yTop + 20} L${bx + 6},${yTop + 3} L${bx + 14},${baseY} Z" fill="${p.fosse}"/>
+          <circle cx="${bx - 8}" cy="${baseY - 3}" r="4" fill="${p.pierreO}"/><circle cx="${bx + 5}" cy="${baseY - 2}" r="5" fill="${p.pierre}"/>
+          <circle cx="${bx}" cy="${baseY - 7}" r="3.4" fill="${p.pierreO}"/>`;
+  }
+  return s;
+}
+
+function donjon(cx, baseY, p, o = {}) {
+  const w = 112, talus = 52;
+  const hTot = o.cinq ? 252 : 226;
+  const yTop = baseY - hTot;
+  let s = `<path d="M${cx - w * 0.66},${baseY} L${cx - w / 2},${baseY - talus} L${cx + w / 2},${baseY - talus} L${cx + w * 0.66},${baseY} Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="1"/>`;
+  s += `<rect x="${cx - w / 2}" y="${yTop}" width="${w}" height="${hTot - talus}" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="1"/>`;
+  s += pierres(cx - w / 2, yTop, w, hTot - talus, 91, p.trait);
+  s += `<rect x="${cx - 3}" y="${yTop + 68}" width="6" height="16" fill="#2f2820"/>
+        <rect x="${cx - 26}" y="${yTop + 120}" width="6" height="15" fill="#2f2820"/>`;
+  if (o.cinq) s += `<line x1="${cx - w / 2}" y1="${yTop + 40}" x2="${cx + w / 2}" y2="${yTop + 40}" stroke="${p.trait}" stroke-width="1.2" opacity="0.6"/>
+        <rect x="${cx + 14}" y="${yTop + 14}" width="7" height="17" fill="#2f2820"/>`;
+  s += haut(cx, yTop, w, { cone: true, coneH: o.coneH || 64, coneC: o.coneC, hourds: o.hourds, fanion: o.fanion, creneaux: !o.cone && !o.fanion }, p);
+  return s;
+}
+
+function demiDonjon(cx, baseY, p, o = {}) {
+  const w = 112, hTot = 244, yTop = baseY - hTot;
+  const g = cx - w / 2;
+  const r = prng(41);
+  let d = `M${g - 12},${baseY} L${g},${baseY - 46} L${g},${yTop + 14} Q${g},${yTop} ${g + 16},${yTop}`;
+  d += ` L${g + 30},${yTop + 8} L${g + 40},${yTop + 26} L${g + 34},${yTop + 52} L${g + 46},${yTop + 78}`;
+  d += ` L${g + 38},${yTop + 120} L${g + 50},${yTop + 150} L${g + 44},${baseY - 40} L${g + 56},${baseY}`;
+  d += ` Z`;
+  let s = `<path d="${d}" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="1"/>`;
+  s += `<path d="M${g + 16},${yTop + 4} L${g + 30},${yTop + 10} L${g + 38},${yTop + 28} L${g + 33},${yTop + 52} L${g + 44},${yTop + 80} L${g + 37},${yTop + 120} L${g + 48},${yTop + 152} L${g + 42},${baseY - 42} L${g + 52},${baseY} L${g + 30},${baseY} Z" fill="${p.pierreO}" opacity="0.75"/>`;
+  s += pierres(g - 6, yTop + 10, 42, hTot - 20, 77, p.trait);
+  if (o.arbuste) s += `<circle cx="${g + 20}" cy="${yTop + 6}" r="7" fill="${p.foret}" opacity="0.9"/>`;
+  return s;
+}
+
+function pignonRosace(cx, baseY, p, o = {}) {
+  const w = 72, hMur = 62, apex = 96;
+  const yEp = baseY - hMur;
+  let s;
+  if (o.brisee) {
+    s = `<path d="M${cx - w / 2},${baseY} L${cx - w / 2},${yEp} L${cx - 16},${yEp - 20} L${cx - 6},${yEp - 12} L${cx + 4},${yEp - 22} L${cx + 14},${yEp - 10} L${cx + w / 2},${yEp} L${cx + w / 2},${baseY} Z"
+           fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.9"/>
+         <path d="M${cx - 11},${baseY - hMur - 4} A11,11 0 0 0 ${cx + 11},${baseY - hMur - 4}" fill="none" stroke="#2f2820" stroke-width="3"/>`;
+  } else {
+    s = `<path d="M${cx - w / 2},${baseY} L${cx - w / 2},${yEp} L${cx},${baseY - apex} L${cx + w / 2},${yEp} L${cx + w / 2},${baseY} Z"
+           fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.9"/>
+         <circle cx="${cx}" cy="${yEp - 6}" r="11" fill="#2f2820"/>
+         <circle cx="${cx}" cy="${yEp - 6}" r="11" fill="none" stroke="${p.pierre}" stroke-width="2"/>
+         <g stroke="${p.pierre}" stroke-width="1.6">
+           <line x1="${cx - 8}" y1="${yEp - 6}" x2="${cx + 8}" y2="${yEp - 6}"/>
+           <line x1="${cx}" y1="${yEp - 14}" x2="${cx}" y2="${yEp + 2}"/>
+           <line x1="${cx - 6}" y1="${yEp - 12}" x2="${cx + 6}" y2="${yEp}"/>
+           <line x1="${cx + 6}" y1="${yEp - 12}" x2="${cx - 6}" y2="${yEp}"/>
+         </g>`;
+  }
+  s += pierres(cx - w / 2, baseY - hMur, w, hMur, 55, p.trait);
+  return s;
+}
+
+function logis(p, o = {}) {
+  if (o.ruine) return pignonRosace(511, 404, p, { brisee: o.brisee });
+  return `<path d="M440,338 L511,308 L511,404 L440,404 Z" fill="${p.toitV}" stroke="${p.trait}" stroke-width="0.8"/>` +
+         pignonRosace(511, 404, p, {});
+}
+
+function chatelet(cx, baseY, p, o = {}) {
+  if (o.ruine) {
+    return tour(cx - 22, baseY, 30, 26, p, { jagged: true }) + tour(cx + 22, baseY, 30, 30, p, { jagged: true });
+  }
+  let s = tour(cx - 22, baseY, 30, 76, p, { cone: true, coneH: 26, fanion: o.fanion }) +
+          tour(cx + 22, baseY, 30, 76, p, { cone: true, coneH: 26 });
+  s += `<rect x="${cx - 9}" y="${baseY - 52}" width="18" height="52" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>
+        <path d="M${cx - 6},${baseY} L${cx - 6},${baseY - 22} Q${cx},${baseY - 30} ${cx + 6},${baseY - 22} L${cx + 6},${baseY} Z" fill="#2f2820"/>`;
+  if (o.pontLeve) {
+    s += `<rect x="${cx - 7}" y="${baseY - 26}" width="14" height="26" fill="${p.bois}" stroke="${p.trait}" stroke-width="0.7"/>`;
+  } else {
+    s += `<path d="M${cx - 7},${baseY} L${cx + 7},${baseY} L${cx + 12},${baseY + 56} L${cx - 12},${baseY + 56} Z" fill="${p.bois}" stroke="${p.trait}" stroke-width="0.8"/>
+          <line x1="${cx - 6}" y1="${baseY - 24}" x2="${cx - 11}" y2="${baseY + 52}" stroke="#3a3226" stroke-width="1"/>
+          <line x1="${cx + 6}" y1="${baseY - 24}" x2="${cx + 11}" y2="${baseY + 52}" stroke="#3a3226" stroke-width="1"/>
+          <path d="M${cx - 14},${baseY + 56} L${cx + 14},${baseY + 56} L${cx + 10},${baseY + 68} L${cx - 10},${baseY + 68} Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+  }
+  return s;
+}
+
+/* ---------- ville & petits motifs ---------- */
+
+function maison(x, baseY, w, h, p, o = {}) {
+  let s = `<rect x="${x}" y="${baseY - h}" width="${w}" height="${h}" fill="#cbb794" stroke="${p.trait}" stroke-width="0.7"/>
+    <path d="M${x - 3},${baseY - h} L${x + w / 2},${baseY - h - w * 0.42} L${x + w + 3},${baseY - h} Z" fill="${o.toit || p.toitV}" stroke="${p.trait}" stroke-width="0.7"/>
+    <rect x="${x + w / 2 - 3}" y="${baseY - h * 0.55}" width="6" height="${h * 0.55}" fill="#5b4a34"/>`;
+  if (o.feu) s += flammes(x + w / 2, baseY - h - w * 0.35, w * 0.7) + fumee(x + w / 2, baseY - h - w * 0.7, 1.1, "#4a423a");
+  return s;
+}
+
+function eglise(x, baseY, p) {
+  return `<rect x="${x}" y="${baseY - 34}" width="30" height="34" fill="#cbb794" stroke="${p.trait}" stroke-width="0.7"/>
+    <path d="M${x - 2},${baseY - 34} L${x + 15},${baseY - 46} L${x + 32},${baseY - 34} Z" fill="${p.toitV}"/>
+    <rect x="${x + 10}" y="${baseY - 62}" width="10" height="28" fill="#c2ae8a" stroke="${p.trait}" stroke-width="0.7"/>
+    <path d="M${x + 8},${baseY - 62} L${x + 15},${baseY - 82} L${x + 22},${baseY - 62} Z" fill="${p.toit}"/>
+    <line x1="${x + 15}" y1="${baseY - 82}" x2="${x + 15}" y2="${baseY - 89}" stroke="${p.trait}" stroke-width="1.4"/>`;
+}
+
+function ville(p, o = {}) {
+  const bY = 470;
+  let s = `<path d="M40,${bY + 6} Q170,${bY - 16} 305,${bY + 4} L305,675 L40,675 Z" fill="${p.terre}" opacity="0.9"/>`;
+  const defs = o.petit ? [[92, 26, 20], [140, 30, 24], [196, 26, 19], [246, 30, 22]]
+                       : [[70, 28, 21], [112, 32, 25], [186, 28, 20], [226, 33, 26], [268, 26, 19]];
+  defs.forEach(([x, w, h], i) => { s += maison(x, bY - 4, w, h, p, { feu: o.feu && i % 2 === 0, moderne: o.moderne }); });
+  if (o.eglise) s += eglise(148, bY - 6, p);
+  if (o.murs) {
+    s += courtine(52, 296, bY + 14, 26, p, { creneaux: true });
+    s += tour(296, bY + 16, 22, 42, p, { cone: true, coneH: 15 });
+  } else if (o.mursChantier) {
+    s += courtine(52, 190, bY + 14, 24, p, { creneaux: true });
+    s += courtine(190, 296, bY + 14, 13, p, {});
+    s += echafaudage(216, bY + 14, 52, 30, p);
+  } else if (o.mursRuine) {
+    s += courtine(52, 296, bY + 14, 9, p, { jagged: true, ruineH: 8 });
+  }
+  return s;
+}
+
+function flammes(x, y, s) {
+  return `<g>
+    <path d="M${x - s / 2},${y} Q${x - s / 2},${y - s} ${x},${y - s * 1.35} Q${x + s / 6},${y - s * 0.6} ${x + s / 2},${y - s * 0.9} Q${x + s / 2},${y - s * 0.2} ${x + s / 3},${y} Z" fill="#e8722c"/>
+    <path d="M${x - s / 4},${y} Q${x - s / 5},${y - s * 0.7} ${x + s / 12},${y - s * 0.85} Q${x + s / 4},${y - s * 0.35} ${x + s / 5},${y} Z" fill="#f6c14e"/>
+  </g>`;
+}
+
+function fumee(x, y, s, c) {
+  return `<g fill="${c}" opacity="0.55">
+    <circle cx="${x}" cy="${y}" r="${7 * s}"/>
+    <circle cx="${x + 6 * s}" cy="${y - 14 * s}" r="${9 * s}"/>
+    <circle cx="${x + 15 * s}" cy="${y - 30 * s}" r="${12 * s}" opacity="0.7"/>
+    <circle cx="${x + 26 * s}" cy="${y - 47 * s}" r="${14 * s}" opacity="0.45"/>
+  </g>`;
+}
+
+function tente(x, y, s, c) {
+  return `<path d="M${x - 15 * s},${y} L${x},${y - 20 * s} L${x + 15 * s},${y} Z" fill="${c}" stroke="#3f362a" stroke-width="0.8"/>
+    <path d="M${x - 3 * s},${y} L${x},${y - 8 * s} L${x + 3 * s},${y} Z" fill="#3f362a" opacity="0.7"/>
+    ${fanion(x, y - 20 * s, "#b03a2a")}`;
+}
+
+function perso(x, y, s, c) {
+  return `<g fill="${c}"><circle cx="${x}" cy="${y - 13 * s}" r="${3.2 * s}"/>
+    <path d="M${x - 3 * s},${y} Q${x - 3.4 * s},${y - 10 * s} ${x},${y - 10.5 * s} Q${x + 3.4 * s},${y - 10 * s} ${x + 3 * s},${y} Z"/></g>`;
+}
+
+function canon(x, y, dir, c) {
+  const d = dir || 1;
+  return `<g><circle cx="${x}" cy="${y}" r="6" fill="#5a4326" stroke="#33271a" stroke-width="1.2"/>
+    <line x1="${x - 8 * d}" y1="${y + 2}" x2="${x + 16 * d}" y2="${y - 7}" stroke="${c || "#3d3d42"}" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+
+function echafaudage(x, y, w, h, p) {
+  let s = `<g stroke="${p.bois}" stroke-width="2" opacity="0.95">`;
+  for (let i = 0; i <= w; i += w / 2) s += `<line x1="${x + i}" y1="${y}" x2="${x + i}" y2="${y - h}"/>`;
+  for (let j = 0; j <= h; j += h / 2.5) s += `<line x1="${x}" y1="${y - j}" x2="${x + w}" y2="${y - j}"/>`;
+  s += `<line x1="${x}" y1="${y}" x2="${x + w / 2}" y2="${y - h / 2.5}"/></g>`;
+  return s;
+}
+
+function grue(x, y, p) {
+  return `<g stroke="${p.bois}" stroke-width="2.6" fill="none">
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y - 52}"/>
+    <line x1="${x}" y1="${y - 52}" x2="${x + 30}" y2="${y - 44}"/>
+    <line x1="${x}" y1="${y - 34}" x2="${x + 22}" y2="${y - 46}"/>
+  </g>
+  <circle cx="${x - 7}" cy="${y - 14}" r="9" fill="none" stroke="${p.bois}" stroke-width="2.4"/>
+  <line x1="${x + 30}" y1="${y - 44}" x2="${x + 30}" y2="${y - 20}" stroke="#3a3226" stroke-width="1"/>
+  <rect x="${x + 26}" y="${y - 20}" width="8" height="6" fill="url(#gPierre)"/>`;
+}
+
+function arbre(x, y, h, c, type) {
+  if (type === "conifere")
+    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - h * 0.3}" stroke="#5b4630" stroke-width="2"/>
+      <path d="M${x - h * 0.28},${y - h * 0.25} L${x},${y - h} L${x + h * 0.28},${y - h * 0.25} Z" fill="${c}"/>`;
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - h * 0.45}" stroke="#5b4630" stroke-width="${h / 16}"/>
+    <circle cx="${x}" cy="${y - h * 0.62}" r="${h * 0.34}" fill="${c}"/>
+    <circle cx="${x - h * 0.22}" cy="${y - h * 0.5}" r="${h * 0.22}" fill="${c}"/>
+    <circle cx="${x + h * 0.2}" cy="${y - h * 0.52}" r="${h * 0.24}" fill="${c}"/>`;
+}
+
+function moulin(x, y, p) {
+  return `<path d="M${x - 9},${y} L${x - 6},${y - 34} L${x + 6},${y - 34} L${x + 9},${y} Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>
+    <path d="M${x - 8},${y - 34} L${x},${y - 44} L${x + 8},${y - 34} Z" fill="${p.bois}"/>
+    <g stroke="${p.bois}" stroke-width="2.4">
+      <line x1="${x - 16}" y1="${y - 55}" x2="${x + 16}" y2="${y - 23}"/>
+      <line x1="${x + 16}" y1="${y - 55}" x2="${x - 16}" y2="${y - 23}"/>
+    </g>`;
+}
+
+function cerf(x, y) {
+  return `<g stroke="#4a3b28" stroke-width="1.6" fill="#4a3b28">
+    <ellipse cx="${x}" cy="${y - 8}" rx="9" ry="4.5"/>
+    <line x1="${x - 7}" y1="${y - 5}" x2="${x - 8}" y2="${y}"/><line x1="${x - 3}" y1="${y - 4}" x2="${x - 3}" y2="${y}"/>
+    <line x1="${x + 3}" y1="${y - 4}" x2="${x + 3}" y2="${y}"/><line x1="${x + 7}" y1="${y - 5}" x2="${x + 8}" y2="${y}"/>
+    <line x1="${x + 8}" y1="${y - 10}" x2="${x + 12}" y2="${y - 16}"/>
+    <circle cx="${x + 13}" cy="${y - 17}" r="2.6"/>
+    <path d="M${x + 13},${y - 19} l-2,-5 m2,5 l2,-5 m-2,2 l-3,-3 m3,3 l3,-3" fill="none" stroke-width="1.1"/>
+  </g>`;
+}
+
+function panneau(x, y) {
+  return `<rect x="${x - 13}" y="${y - 30}" width="26" height="17" rx="2" fill="#e7dcc2" stroke="#5f5240" stroke-width="1"/>
+    <line x1="${x - 9}" y1="${y - 25}" x2="${x + 9}" y2="${y - 25}" stroke="#8a7a5e" stroke-width="1.6"/>
+    <line x1="${x - 9}" y1="${y - 20}" x2="${x + 5}" y2="${y - 20}" stroke="#8a7a5e" stroke-width="1.6"/>
+    <line x1="${x - 8}" y1="${y}" x2="${x - 8}" y2="${y - 13}" stroke="#5f5240" stroke-width="2"/>
+    <line x1="${x + 8}" y1="${y}" x2="${x + 8}" y2="${y - 13}" stroke="#5f5240" stroke-width="2"/>`;
+}
+
+function banc(x, y) {
+  return `<rect x="${x - 12}" y="${y - 7}" width="24" height="3" fill="#6e5638"/>
+    <line x1="${x - 9}" y1="${y}" x2="${x - 9}" y2="${y - 6}" stroke="#6e5638" stroke-width="2"/>
+    <line x1="${x + 9}" y1="${y}" x2="${x + 9}" y2="${y - 6}" stroke="#6e5638" stroke-width="2"/>`;
+}
+
+/* ---------- première enceinte : tours communes ---------- */
+
+function enceinte1(p, o = {}) {
+  const bY = 404;
+  let s = "";
+  const twinW = o.rechemisees ? 52 : 40, twinH = o.rechemisees ? 96 : 82;
+  const optT = o.ruine ? { jagged: true } : { cone: !o.sansToits, coneH: 16, creneaux: true, talus: 10 };
+  // tours d'arrière-plan (front nord, dépassant derrière)
+  if (!o.ruine) {
+    s += tour(560, bY - 40, 26, 46, p, { cone: true, coneH: 14 });
+    s += tour(772, bY - 40, 26, 46, p, { cone: true, coneH: 14 });
+  }
+  // T17 (à partir de la seconde enceinte) dépassant à l'est
+  if (o.t17) s += `<path d="M700,${bY - 66} Q740,${bY - 98} 780,${bY - 66} L780,${bY - 40} L700,${bY - 40} Z" fill="${p.pierreO}" stroke="${p.trait}" stroke-width="1.2"/>` +
+                  `<path d="M700,${bY - 66} Q740,${bY - 98} 780,${bY - 66}" fill="none" stroke="${p.trait}" stroke-width="1.4"/>` +
+                  `<rect x="716" y="${bY - 80}" width="3" height="9" fill="#2f2820"/><rect x="738" y="${bY - 86}" width="3" height="9" fill="#2f2820"/><rect x="760" y="${bY - 80}" width="3" height="9" fill="#2f2820"/>` +
+                  pierres(704, bY - 90, 72, 46, 17, p.trait);
+  if (o.t17ruine) s += `<path d="M706,${bY - 50} Q740,${bY - 64} 774,${bY - 50} L774,${bY} L706,${bY} Z" fill="${p.pierreO}" stroke="${p.trait}" stroke-width="0.9"/>`;
+  // logis + pignon
+  s += logis(p, { ruine: o.logisRuine, brisee: o.rosaceBrisee });
+  // donjon
+  if (o.donjonCoupe) s += demiDonjon(372, bY, p, { arbuste: true });
+  else s += donjon(372, bY, p, { cinq: o.cinq, hourds: o.cinq, cone: true, coneH: o.cinq ? 58 : 64, fanion: o.fanionDonjon });
+  // courtines sud
+  if (o.ruine) {
+    s += courtine(428, 592, bY, 26, p, { jagged: true, ruineH: 14 });
+    s += courtine(648, 826, bY, 12, p, { jagged: true, ruineH: 9 });
+  } else {
+    s += courtine(428, 592, bY, 48, p, { creneaux: true, breche: o.breche ? 516 : 0 });
+    s += courtine(648, 826, bY, 48, p, { creneaux: true });
+  }
+  // tours intermédiaires sud (T9, T6)
+  s += tour(478, bY, 30, o.ruine ? 22 : 62, p, o.ruine ? { jagged: true } : { cone: true, coneH: 18 });
+  s += tour(704, bY, 30, o.ruine ? 16 : 62, p, o.ruine ? { jagged: true } : { cone: true, coneH: 18 });
+  // châtelet
+  s += chatelet(620, bY, p, { ruine: o.ruine, pontLeve: o.pontLeve, fanion: o.fanionChatelet });
+  // tours jumelles est T4-T5
+  s += tour(848, bY, twinW, o.ruine ? 24 : twinH, p, o.ruine ? { jagged: true } : { cone: true, coneH: 20, talus: 12, hourds: o.rechemisees, archeres: 1 });
+  s += tour(884, bY, twinW, o.ruine ? 20 : twinH - 6, p, o.ruine ? { jagged: true } : { cone: true, coneH: 18, talus: 12, hourds: o.rechemisees, archeres: 1 });
+  return s;
+}
+
+/* ---------- seconde enceinte ---------- */
+
+function enceinte2(p, o = {}) {
+  let s = "";
+  const bY = 404;
+  // bras de l'étang ceinturant l'enceinte triangulaire sud (comblé aux époques tardives)
+  if (!o.ruine) s += `<path d="M622,640 L644,486 Q742,472 834,486 L860,644 Q742,678 622,640 Z" fill="url(#gEau)" opacity="0.9"/>`;
+  // T18 (Frillouse) à l'ouest, T16 (Le Perier) à l'est — tours basses ouvertes à la gorge
+  if (o.ruine) {
+    // buttes empierrées : tours remblayées et arasées
+    s += `<path d="M281,${bY + 4} Q313,${bY - 22} 345,${bY + 4} Z" fill="${p.pierreO}" stroke="${p.trait}" stroke-width="0.9"/>
+          <path d="M857,${bY + 8} Q903,${bY - 26} 949,${bY + 8} Z" fill="${p.pierreO}" stroke="${p.trait}" stroke-width="0.9"/>`
+       + pierres(866, bY - 16, 74, 22, 47, p.trait);
+  } else {
+    s += tour(313, bY + 4, 64, 34, p, { archeres: 3 });
+    s += tour(903, bY + 8, 92, 38, p, { archeres: 4 });
+  }
+  // courtine sud extérieure (fausse-braie)
+  s += courtine(338, 874, 486, o.ruine ? 6 : 16, p, o.ruine ? { jagged: true, ruineH: 4 } : { creneaux: false });
+  // enceinte triangulaire sud
+  s += `<path d="M646,482 L830,482 L744,566 Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="1" opacity="0.96"/>`;
+  s += pierres(660, 486, 150, 60, 23, p.trait);
+  s += `<rect x="656" y="474" width="13" height="11" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.7"/>
+        <rect x="671" y="474" width="13" height="11" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.7"/>
+        <path d="M730,556 A14,12 0 0 0 758,556 Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.8"/>`;
+  // barbacane ouest + boulevard
+  if (!o.sansOuest) {
+    s += `<path d="M266,448 Q292,428 318,446 L318,472 L266,472 Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.9"/>`;
+    s += `<path d="M188,470 L206,438 L252,432 L268,452 L262,486 L196,490 Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.9"/>`;
+    s += pierres(196, 440, 64, 42, 31, p.trait);
+    s += `<line x1="262" y1="466" x2="276" y2="462" stroke="${p.bois}" stroke-width="3"/>`;
+  }
+  return s;
+}
+
+/* ==========================================================================
+   Scènes par époque
+   ========================================================================== */
+
+const SCENES = {
+
+  fondation(p) {
+    return [
+      defsCommunes(p), ciel(), soleil(1015, 118, 34, p.soleil),
+      nuage(220, 90, 1.1, 0.5), nuage(640, 60, 0.8, 0.4),
+      foret(432, 46, p.foret2, 0, 1200, 3), foret(440, 34, p.foret, 940, 1200, 9),
+      sol(p), etang(p, false),
+      ville(p, { petit: true }),
+      butte(p), fosse(p),
+      enceinte1(p, { fanionDonjon: "#b03a2a", fanionChatelet: "#b03a2a" }),
+      echafaudage(770, 404, 46, 74, p), grue(806, 330, p),
+      perso(760, 470, 1, "#4a3b28"), perso(788, 472, 0.9, "#5a4a33"),
+      tente(214, 476, 1.1, "#c9b28a"), tente(246, 480, 0.9, "#a8906a"), perso(230, 480, 0.9, "#3f362a"),
+      arbre(1052, 428, 40, p.foret, "feuillu"), arbre(1090, 434, 32, p.foret2, "feuillu"),
+      `<g stroke="${p.bois}" stroke-width="1.6">` +
+        [0, 8, 16, 24].map(i => `<line x1="${1032 + i}" y1="432" x2="${1032 + i}" y2="420"/>`).join("") + `</g>`,
+      cerf(1048, 416),
+      oiseaux(500, 120),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  succession(p) {
+    return [
+      defsCommunes(p), ciel(), soleil(150, 140, 30, p.soleil),
+      `<rect x="0" y="300" width="480" height="180" fill="#d9542b" opacity="0.12"/>`,
+      foret(432, 42, p.foret2, 0, 1200, 3), foret(440, 32, p.foret, 940, 1200, 9),
+      sol(p), etang(p, false),
+      ville(p, { feu: true }),
+      fumee(120, 400, 1.6, "#4a423a"), fumee(230, 396, 1.4, "#5a5048"),
+      butte(p), fosse(p),
+      enceinte1(p, { pontLeve: true, fanionDonjon: "#2b2118", fanionChatelet: "#2b2118" }),
+      tente(238, 486, 1.2, "#8a6a4a"), tente(272, 490, 1, "#75593c"),
+      perso(255, 490, 1, "#3f362a"), perso(300, 492, 0.9, "#3f362a"), perso(210, 492, 0.9, "#50402c"),
+      oiseaux(760, 120),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  jeanv(p) {
+    return [
+      defsCommunes(p), ciel(), soleil(980, 100, 36, p.soleil),
+      nuage(300, 80, 1, 0.55), nuage(760, 120, 0.7, 0.4),
+      foret(432, 44, p.foret2, 0, 1200, 3), foret(440, 32, p.foret, 940, 1200, 9),
+      sol(p), etang(p, false),
+      ville(p, { mursChantier: true }),
+      butte(p), fosse(p),
+      enceinte1(p, { cinq: true, rechemisees: true, fanionDonjon: "#2b2118", fanionChatelet: "#2b2118" }),
+      echafaudage(752, 404, 56, 90, p), grue(700, 348, p),
+      `<circle cx="636" cy="466" r="3.4" fill="#4a443c"/><circle cx="644" cy="468" r="4" fill="#54504a"/>
+       <circle cx="640" cy="461" r="3" fill="#4a443c"/>`,
+      canon(654, 466, 1, "#3d3d42"),
+      perso(748, 470, 1, "#4a3b28"), perso(775, 472, 0.9, "#5a4a33"), perso(700, 470, 0.9, "#3f362a"),
+      oiseaux(430, 110),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  artillerie(p) {
+    return [
+      defsCommunes(p), ciel(), soleil(180, 110, 28, p.soleil),
+      nuage(560, 70, 1.1, 0.4), nuage(940, 100, 0.8, 0.35),
+      foret(432, 42, p.foret2, 0, 1200, 3), foret(440, 30, p.foret, 950, 1200, 9),
+      sol(p), etang(p, true),
+      ville(p, { murs: true, eglise: true }),
+      butte(p), fosse(p),
+      enceinte1(p, { cinq: true, rechemisees: true, t17: true, fanionDonjon: "#2b2118", fanionChatelet: "#2b2118" }),
+      enceinte2(p, {}),
+      canon(238, 448, 1, "#3d3d42"), canon(700, 500, -1, "#3d3d42"),
+      perso(300, 462, 0.9, "#3f362a"), perso(870, 452, 0.9, "#3f362a"),
+      oiseaux(640, 100),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  guerrefolle(p) {
+    return [
+      defsCommunes(p), ciel(),
+      // fumées lointaines de la bataille, à l'ouest
+      fumee(60, 360, 1.8, "#544a42"), fumee(110, 372, 1.4, "#5f554c"), fanion(88, 360, "#b03a2a"),
+      foret(432, 42, p.foret2, 0, 1200, 3), foret(440, 30, p.foret, 950, 1200, 9),
+      sol(p), etang(p, true),
+      ville(p, { murs: true, eglise: true }),
+      butte(p), fosse(p),
+      enceinte1(p, { cinq: true, rechemisees: true, t17: true, breche: true, pontLeve: true, fanionDonjon: "#f2dCA6" }),
+      enceinte2(p, {}),
+      // camp et artillerie de siège
+      tente(222, 482, 1.3, "#b8a27a"), tente(258, 488, 1.1, "#98815e"), tente(196, 490, 1, "#a8906a"),
+      canon(330, 486, 1, "#33333a"), fumee(352, 470, 0.9, "#8a8378"),
+      canon(370, 494, 1, "#33333a"),
+      perso(300, 492, 1, "#3f362a"), perso(410, 496, 0.9, "#50402c"), perso(240, 494, 0.9, "#3f362a"),
+      oiseaux(560, 96),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  demantelement(p) {
+    return [
+      defsCommunes(p), ciel(),
+      nuage(400, 90, 1.3, 0.5), nuage(820, 70, 1, 0.45),
+      foret(432, 42, p.foret2, 0, 1200, 3),
+      sol(p), etang(p, true),
+      ville(p, { murs: true, eglise: true }),
+      butte(p), fosse(p),
+      // château en cours de démolition : moitié de donjon, courtines écrêtées
+      enceinte2(p, { ruine: true }),
+      logis(p, { ruine: true }),
+      demiDonjon(372, 404, p, {}),
+      `<g opacity="0.85">${fumee(420, 300, 1.2, "#9a8f80")}</g>`,
+      courtine(428, 592, 404, 30, p, { jagged: true, ruineH: 16 }),
+      courtine(648, 826, 404, 22, p, { jagged: true, ruineH: 12 }),
+      tour(478, 404, 30, 34, p, { jagged: true }), tour(704, 404, 30, 30, p, { jagged: true }),
+      chatelet(620, 404, p, { ruine: true }),
+      tour(848, 404, 52, 40, p, { jagged: true }), tour(884, 404, 52, 34, p, { jagged: true }),
+      `<path d="M706,374 Q740,360 774,374 L774,404 L706,404 Z" fill="url(#gPierre)" stroke="${p.trait}" stroke-width="0.9"/>`,
+      // gravats et démolisseurs
+      `<circle cx="440" cy="400" r="7" fill="${p.pierreO}"/><circle cx="456" cy="402" r="5" fill="${p.pierre}"/>
+       <circle cx="590" cy="400" r="6" fill="${p.pierreO}"/><circle cx="860" cy="402" r="7" fill="${p.pierre}"/>`,
+      perso(500, 372, 1, "#3f362a"), perso(618, 450, 1, "#3f362a"), perso(640, 452, 0.9, "#50402c"),
+      perso(742, 392, 0.9, "#3f362a"), perso(766, 394, 0.9, "#50402c"),
+      `<line x1="399" y1="248" x2="470" y2="368" stroke="#3a3226" stroke-width="1.2" opacity="0.8"/>`,
+      canon(180, 424, 1, "#33333a"), tente(150, 430, 1, "#a8906a"),
+      oiseaux(900, 130),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  jardin(p) {
+    return [
+      defsCommunes(p), ciel(), soleil(940, 110, 34, p.soleil),
+      nuage(280, 80, 1, 0.5),
+      foret(432, 40, p.foret2, 0, 1200, 3),
+      sol(p), etang(p, false),
+      ville(p, { eglise: true, mursRuine: true }),
+      butte(p, { sansChemin: true }), pelouse(p),
+      enceinte2(p, { ruine: true, sansOuest: true }),
+      enceinte1(p, { ruine: true, logisRuine: true, donjonCoupe: true }),
+      // demeure du gouverneur dans la barbacane ouest
+      `<rect x="238" y="392" width="64" height="40" fill="#d3c3a2" stroke="${p.trait}" stroke-width="0.9"/>
+       <path d="M234,392 L270,368 L306,392 Z" fill="${p.toit}" stroke="${p.trait}" stroke-width="0.8"/>
+       <rect x="250" y="404" width="10" height="12" fill="#4a4238"/><rect x="280" y="404" width="10" height="12" fill="#4a4238"/>
+       <rect x="263" y="414" width="12" height="18" fill="#5b4a34"/>
+       <line x1="284" y1="372" x2="284" y2="360" stroke="${p.trait}" stroke-width="3"/>`,
+      // moulins sur le boulevard
+      moulin(228, 420, p), moulin(262, 428, p),
+      // jardin d'agrément : parterres + bassin
+      `<g fill="#7d9455" stroke="#5f7440" stroke-width="1">
+         <rect x="500" y="440" width="52" height="20" rx="3"/><rect x="562" y="442" width="52" height="20" rx="3"/>
+         <rect x="500" y="466" width="52" height="20" rx="3"/><rect x="562" y="468" width="52" height="20" rx="3"/>
+       </g>`,
+      `<rect x="408" y="492" width="48" height="18" fill="url(#gEau)" stroke="#8a7a5e" stroke-width="2"/>`,
+      arbre(700, 452, 46, p.foret, "feuillu"), arbre(752, 458, 56, p.foret2, "feuillu"),
+      arbre(790, 450, 40, p.foret, "feuillu"), arbre(950, 470, 52, "#5d4a52", "feuillu"),
+      perso(530, 500, 1, "#3a332a"), perso(540, 500, 0.9, "#5a4a55"),
+      oiseaux(600, 110),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  },
+
+  aujourdhui(p) {
+    return [
+      defsCommunes(p), ciel(), soleil(1010, 90, 36, p.soleil),
+      nuage(300, 70, 1.1, 0.75), nuage(660, 110, 0.8, 0.6),
+      foret(432, 38, p.foret2, 0, 1200, 3),
+      sol(p), etang(p, false),
+      ville(p, { eglise: true }),
+      butte(p, { sansChemin: true }), pelouse(p),
+      enceinte2(p, { ruine: true, sansOuest: true }),
+      enceinte1(p, { ruine: true, logisRuine: true, rosaceBrisee: true, t17ruine: true, donjonCoupe: true }),
+      // logis du gouverneur toujours visible
+      `<rect x="240" y="396" width="58" height="36" fill="#d8c9ab" stroke="${p.trait}" stroke-width="0.9"/>
+       <path d="M236,396 L269,374 L302,396 Z" fill="${p.toit}" stroke="${p.trait}" stroke-width="0.8"/>
+       <rect x="262" y="414" width="11" height="18" fill="#5b4a34"/>`,
+      // allée du parc
+      `<path d="M340,560 Q560,505 780,545 Q930,575 1010,620" fill="none" stroke="#cfc0a0" stroke-width="12" opacity="0.85" stroke-linecap="round"/>`,
+      // arbres remarquables : hêtre pourpre, cormier, charmes sur T1
+      arbre(470, 470, 66, "#6d3a4a", "feuillu"),
+      arbre(560, 480, 52, p.foret, "feuillu"), arbre(660, 462, 46, p.foret2, "feuillu"),
+      arbre(806, 470, 56, p.foret, "feuillu"), arbre(896, 486, 44, p.foret2, "feuillu"),
+      arbre(1060, 450, 40, p.foret, "conifere"),
+      `<ellipse cx="620" cy="524" rx="10" ry="4" fill="#8a7a5e"/>`,
+      banc(696, 540), panneau(175, 512),
+      // visiteurs et archéologue (trépied)
+      perso(600, 540, 1.1, "#3a4a5c"), perso(612, 541, 1, "#6d4a3a"), perso(618, 543, 0.7, "#3a5c4a"),
+      `<g stroke="#3a332a" stroke-width="1.6">
+         <line x1="888" y1="446" x2="882" y2="428"/><line x1="888" y1="446" x2="894" y2="428"/><line x1="888" y1="444" x2="888" y2="426"/>
+       </g><rect x="884" y="422" width="9" height="6" fill="#c9a227"/>`,
+      perso(902, 448, 1, "#7a5c3a"),
+      oiseaux(520, 100),
+      `<rect width="1200" height="675" fill="url(#gVignette)"/>`
+    ].join("");
+  }
+};
+
+/* ---------- point d'entrée ---------- */
+function rendreScene(epoqueId) {
+  const p = PALETTES[epoqueId];
+  return SCENES[epoqueId](p);
+}
+</script>
+<script>
+/* ==========================================================================
+   Logique du jeu — Le Château à travers les âges
+   ========================================================================== */
+
+"use strict";
+
+const CLE_SAUVEGARDE = "chateau-ages-v1";
+
+let etat = {
+  courante: 0,          // index de l'époque affichée
+  deverrouillee: 0,     // index max atteint (on remonte le temps : 0 → 7)
+  trouves: {},          // id époque -> [indices des faits découverts]
+  quiz: {},             // id époque -> true si la question a été réussie
+  fini: false
+};
+
+/* ---------- raccourcis DOM ---------- */
+const $ = (id) => document.getElementById(id);
+
+function sauvegarder() {
+  try { localStorage.setItem(CLE_SAUVEGARDE, JSON.stringify(etat)); } catch (e) { /* stockage indisponible */ }
+}
+
+function chargerSauvegarde() {
+  try {
+    const brut = localStorage.getItem(CLE_SAUVEGARDE);
+    if (!brut) return false;
+    const s = JSON.parse(brut);
+    if (typeof s.courante !== "number") return false;
+    etat = Object.assign(etat, s);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- helpers d'état ---------- */
+const epoque = () => EPOQUES[etat.courante];
+const faitsTrouves = (id) => etat.trouves[id] || [];
+const epoqueComplete = (idx) => faitsTrouves(EPOQUES[idx].id).length >= EPOQUES[idx].faits.length;
+const derniereEpoque = () => etat.courante === EPOQUES.length - 1;
+
+const totalTrouves = () =>
+  EPOQUES.reduce((n, e) => n + faitsTrouves(e.id).length, 0);
+const totalFaits = () =>
+  EPOQUES.reduce((n, e) => n + e.faits.length, 0);
+
+/* ---------- rendu principal ---------- */
+function rendre() {
+  const e = epoque();
+
+  $("epoque-nom").textContent = e.nom;
+  $("epoque-dates").textContent = e.dates;
+  $("scene-legende").textContent = e.legende +
+    " — Les points ● cachent des faits tirés du rapport.";
+
+  $("scene").innerHTML = rendreScene(e.id);
+  rendreHotspots();
+  rendreFrise();
+  rendreProgression();
+}
+
+function rendreHotspots() {
+  const e = epoque();
+  const conteneur = $("hotspots");
+  conteneur.innerHTML = "";
+  const vus = faitsTrouves(e.id);
+  e.faits.forEach((fait, i) => {
+    const b = document.createElement("button");
+    b.className = "hotspot" + (vus.includes(i) ? " decouvert" : "");
+    b.style.left = (fait.pos[0] / 1200 * 100) + "%";
+    b.style.top = (fait.pos[1] / 675 * 100) + "%";
+    b.textContent = vus.includes(i) ? "✓" : (i + 1);
+    b.setAttribute("aria-label", fait.titre);
+    b.addEventListener("click", () => ouvrirFait(i));
+    conteneur.appendChild(b);
+  });
+}
+
+const LIBELLES_FRISE = ["Auj.", "XVIIe–XIXe", "1490", "1488", "v. 1475", "1435", "1341", "1223"];
+
+function rendreFrise() {
+  const frise = $("frise");
+  frise.innerHTML = "";
+  EPOQUES.forEach((e, i) => {
+    const chip = document.createElement("button");
+    const accessible = i <= etat.deverrouillee;
+    chip.className = "frise-chip"
+      + (i === etat.courante ? " active" : "")
+      + (accessible ? "" : " verrouille")
+      + (epoqueComplete(i) && etat.quiz[e.id] ? " complete" : "");
+    chip.textContent = accessible ? LIBELLES_FRISE[i] : "?";
+    chip.title = accessible ? e.nom + " (" + e.dates + ")" : "Époque encore verrouillée";
+    if (accessible) chip.addEventListener("click", () => { etat.courante = i; sauvegarder(); rendre(); });
+    frise.appendChild(chip);
+  });
+}
+
+function rendreProgression() {
+  const e = epoque();
+  const n = faitsTrouves(e.id).length, total = e.faits.length;
+  $("compteur-faits").textContent =
+    `${n} / ${total} faits découverts ici — ${totalTrouves()} / ${totalFaits()} au fil des âges`;
+  $("jauge-remplie").style.width = (n / total * 100) + "%";
+
+  const btn = $("btn-voyager");
+  const complet = n >= total;
+  const dejaReussi = !!etat.quiz[e.id];
+
+  if (derniereEpoque()) {
+    btn.textContent = etat.fini ? "Revoir le bilan du voyage" : "Achever le voyage";
+    btn.disabled = !complet;
+  } else if (etat.courante < etat.deverrouillee) {
+    btn.textContent = "Continuer vers " + LIBELLES_FRISE[etat.courante + 1];
+    btn.disabled = false;
+  } else {
+    btn.textContent = complet
+      ? "Remonter le temps"
+      : `Explorez la scène (${total - n} fait${total - n > 1 ? "s" : ""} restant${total - n > 1 ? "s" : ""})`;
+    btn.disabled = !complet;
+  }
+  btn.classList.toggle("pret", !btn.disabled && (complet && !dejaReussi || derniereEpoque() && complet && !etat.fini));
+}
+
+/* ---------- carte de fait ---------- */
+function ouvrirFait(i) {
+  const e = epoque();
+  const fait = e.faits[i];
+
+  $("fait-numero").textContent = `Fait ${i + 1} / ${e.faits.length} · ${e.dates}`;
+  $("fait-titre").textContent = fait.titre;
+  $("fait-texte").textContent = fait.texte;
+  $("fait-badges").innerHTML = fait.incertain
+    ? `<span class="badge-hypothese">hypothèse des archéologues</span>` : "";
+
+  const bloc = $("fait-citation");
+  if (fait.citation) { bloc.textContent = "« " + fait.citation + " »"; bloc.hidden = false; }
+  else bloc.hidden = true;
+
+  $("fait-source").textContent = "Source : rapport Éveha 2022, " + fait.page + ".";
+  $("fait-overlay").classList.add("visible");
+
+  const vus = faitsTrouves(e.id);
+  if (!vus.includes(i)) {
+    etat.trouves[e.id] = vus.concat([i]);
+    sauvegarder();
+  }
+}
+
+function fermerFait() {
+  $("fait-overlay").classList.remove("visible");
+  rendreHotspots();
+  rendreProgression();
+}
+
+/* ---------- quiz ---------- */
+function ouvrirQuiz() {
+  const e = epoque();
+  const q = e.quiz;
+  $("quiz-question").textContent = q.question;
+  const retour = $("quiz-retour");
+  retour.hidden = true;
+  retour.className = "quiz-retour";
+
+  const zone = $("quiz-options");
+  zone.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "quiz-option";
+    b.textContent = opt;
+    b.addEventListener("click", () => repondre(i, b));
+    zone.appendChild(b);
+  });
+  $("quiz-overlay").classList.add("visible");
+}
+
+function repondre(i, bouton) {
+  const e = epoque();
+  const q = e.quiz;
+  const retour = $("quiz-retour");
+
+  if (i === q.bonne) {
+    bouton.classList.add("juste");
+    document.querySelectorAll(".quiz-option").forEach(b => b.disabled = true);
+    retour.textContent = "Exact ! " + q.explication;
+    retour.className = "quiz-retour juste";
+    retour.hidden = false;
+    etat.quiz[e.id] = true;
+    sauvegarder();
+    setTimeout(() => {
+      $("quiz-overlay").classList.remove("visible");
+      if (derniereEpoque()) terminer();
+      else voyager(etat.courante + 1);
+    }, 1900);
+  } else {
+    bouton.classList.add("faux");
+    bouton.disabled = true;
+    retour.textContent = "Pas tout à fait… relisez les faits découverts dans la scène.";
+    retour.className = "quiz-retour faux";
+    retour.hidden = false;
+  }
+}
+
+/* ---------- voyage temporel ---------- */
+function voyager(versIdx) {
+  const depart = epoque().annee;
+  const arrivee = EPOQUES[versIdx].annee;
+  const overlay = $("voyage-overlay");
+  const affAnnee = $("voyage-annee");
+  $("voyage-destination").textContent = EPOQUES[versIdx].nom + " · " + EPOQUES[versIdx].dates;
+  overlay.classList.add("visible");
+
+  const duree = 2400;
+  const t0 = performance.now();
+  function pas(t) {
+    const x = Math.min(1, (t - t0) / duree);
+    const eased = 1 - Math.pow(1 - x, 3);
+    affAnnee.textContent = Math.round(depart + (arrivee - depart) * eased);
+    if (x < 1) requestAnimationFrame(pas);
+    else setTimeout(() => {
+      overlay.classList.remove("visible");
+      etat.courante = versIdx;
+      etat.deverrouillee = Math.max(etat.deverrouillee, versIdx);
+      sauvegarder();
+      rendre();
+    }, 450);
+  }
+  requestAnimationFrame(pas);
+}
+
+/* ---------- fin ---------- */
+function terminer() {
+  etat.fini = true;
+  sauvegarder();
+  $("fin-texte").textContent = TEXTE_FIN +
+    ` Vous avez découvert ${totalTrouves()} faits sur ${totalFaits()}.`;
+  $("fin-overlay").classList.add("visible");
+}
+
+/* ---------- démarrage ---------- */
+function demarrer(neuf) {
+  if (neuf) {
+    etat = { courante: 0, deverrouillee: 0, trouves: {}, quiz: {}, fini: false };
+    sauvegarder();
+  }
+  $("intro").classList.remove("visible");
+  $("jeu").hidden = false;
+  rendre();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const aSauvegarde = chargerSauvegarde();
+  if (aSauvegarde && (etat.deverrouillee > 0 || totalTrouves() > 0)) {
+    $("btn-reprendre").hidden = false;
+  }
+
+  $("btn-commencer").addEventListener("click", () => demarrer(true));
+  $("btn-reprendre").addEventListener("click", () => demarrer(false));
+  $("fait-fermer").addEventListener("click", fermerFait);
+  $("fait-overlay").addEventListener("click", (ev) => { if (ev.target === $("fait-overlay")) fermerFait(); });
+  $("quiz-fermer").addEventListener("click", () => $("quiz-overlay").classList.remove("visible"));
+  $("quiz-overlay").addEventListener("click", (ev) => { if (ev.target === $("quiz-overlay")) $("quiz-overlay").classList.remove("visible"); });
+
+  $("btn-voyager").addEventListener("click", () => {
+    if (derniereEpoque()) {
+      if (etat.fini) terminer();
+      else if (etat.quiz[epoque().id]) terminer();
+      else ouvrirQuiz();
+    } else if (etat.courante < etat.deverrouillee) {
+      voyager(etat.courante + 1);
+    } else if (etat.quiz[epoque().id]) {
+      voyager(etat.courante + 1);
+    } else {
+      ouvrirQuiz();
+    }
+  });
+
+  $("btn-rejouer").addEventListener("click", () => {
+    $("fin-overlay").classList.remove("visible");
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      fermerFait();
+      $("quiz-overlay").classList.remove("visible");
+    }
+  });
+});
+</script>
+</body>
+</html>
